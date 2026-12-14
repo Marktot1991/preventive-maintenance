@@ -1,0 +1,9 @@
+/* V39: screen-only rendering optimization; retain existing colors and print layout. */
+@media screen {
+  #app-container :is(#sidebar,.app-main,.app-topbar){transition:none!important;}
+  #app-container :is(.progress-row,.progress-repair-row,.pm-v23-row,.pm-side-form-option){transition:none!important;}
+  #app-container :is(.progress-row,.progress-repair-row,.pm-v23-row,.pm-side-form-option):hover{transform:none!important;}
+  #app-container :is(.progress-row,.progress-repair-row,.pm-v23-row,#sidebar,.app-topbar){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+  #app-container #progress-rows .progress-row{content-visibility:auto;contain-intrinsic-size:auto 64px;}
+  #app-container :is(.progress-bar,.pm-percent-bar,.pm-trend-summary-track i){animation:none!important;transition:none!important;}
+}

@@ -1,0 +1,21 @@
+/* V43 — no extra library; ordinary scrolling remains available outside drag grips. */
+#pmSidebarOrderToolbar[hidden],body:not(.is-administrator) #pmSidebarOrderToolbar,body.sidebar-collapsed #pmSidebarOrderToolbar{display:none!important}
+body.is-administrator #sidebar .sidebar-menu button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#pmSidebarOrderToolbar{position:sticky;top:0;z-index:15;margin:5px 7px 8px;padding:9px;border:1px solid #56d6c5;border-radius:10px;background:#163e50;color:#e3f8fc;box-shadow:0 4px 10px #07182466;font-size:12px;line-height:1.45}
+#pmSidebarOrderToolbar strong{color:#7bf2dc;font-size:13px}
+#pmSidebarOrderStatus{font-size:11px;margin:5px 0 8px;overflow-wrap:anywhere;min-height:16px}
+#pmSidebarOrderStatus.error{color:#ffb4ad}
+#pmSidebarOrderToolbar .pm-order-controls{display:flex;gap:4px;margin-top:5px}
+#pmSidebarOrderToolbar button{flex:1;border:1px solid #7293a2;border-radius:6px;padding:6px 3px;background:#284d60;color:#e5f5f9;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+#pmSidebarOrderToolbar button.pm-order-save{background:#087f73;border-color:#45c5ad;color:white}
+#pmSidebarOrderToolbar button:disabled{opacity:.45;cursor:wait}
+#sidebar .pm-order-grip{display:none}
+body.pm-order-mode #sidebar .pm-order-grip{display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;width:24px;height:28px;margin-left:auto;border-radius:5px;background:#3a687b;color:#ccfcf4;font-size:22px;line-height:1;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+body.pm-order-mode #sidebar .pm-side-form-option{position:relative;padding-right:30px;min-height:34px}
+body.pm-order-mode #sidebar .pm-side-form-option .pm-order-grip{position:absolute;right:3px;top:50%;transform:translateY(-50%)}
+body.pm-order-mode #sidebar .pm-order-selected{outline:1px solid #64e8d3!important;outline-offset:-1px}
+body.pm-order-mode #sidebar .pm-order-dragging{opacity:.55;cursor:grabbing}
+body.pm-order-mode #sidebar .pm-order-before{box-shadow:inset 0 3px 0 #65f2d7!important}
+body.pm-order-mode #sidebar .pm-order-after{box-shadow:inset 0 -3px 0 #65f2d7!important}
+#sidebar .pm-order-holding{outline:1px solid #69e8d2!important;outline-offset:-1px}
+@media print{#pmSidebarOrderToolbar,.pm-order-grip{display:none!important}}

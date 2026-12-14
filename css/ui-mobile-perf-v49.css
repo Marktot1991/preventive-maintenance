@@ -1,0 +1,561 @@
+/* ==========================================================================
+   PM Dashboard V49 — Mobile Responsive Polish & 60fps Smoothness Engine
+   Screen-only (@media screen), 100% Print/PDF Safe.
+   ========================================================================== */
+@media screen {
+  /* ========================================================================
+     PART A: 60FPS SMOOTHNESS ENGINE (DESKTOP + MOBILE)
+     ======================================================================== */
+  a, button, input, select, textarea, summary, label {
+    touch-action: manipulation;
+  }
+
+  /* Global topbar clearance guard across ALL 9 pages (never clipped under fixed topbar) */
+  #app-container .main-content {
+    padding-top: 74px !important;
+  }
+
+  /* Stop continuous CPU background-position repaints on ambient rails while keeping vibrant colors */
+  .v45-hero-rail,
+  .v46-page-hero-rail,
+  .v45-sb-brand-rail,
+  .v48-deck::before,
+  .app-topbar::after {
+    animation: none !important;
+  }
+
+  /* Zero backdrop-filter blur anywhere inside #app-container (eliminates scroll jank) */
+  #app-container *,
+  #login-screen #login-container {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Virtualize off-screen rows/cards on EVERY long report page for locked 60fps scroll */
+  #history-rows .pm-custom-row,
+  #nextdue-rows .pm-custom-row,
+  #activity-log-rows .pm-activity-row,
+  #pmV23List .pm-v23-row,
+  #resultNoteGroups .result-note-card,
+  #adm-login-body tr,
+  #adm-export-body tr {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 72px;
+  }
+
+  /* Clean full-width layout for Admin Users & Admin Logs */
+  :is(#pm-users-page, #pm-logs-page) .page-container {
+    width: 100% !important;
+    max-width: 1440px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  :is(#pm-users-page, #pm-logs-page) .progress-dashboard-shell {
+    padding: 12px 8px 28px !important;
+  }
+
+  /* Flexible wrapping filter bars so Reset + Excel buttons never overflow or squeeze inputs */
+  :is(#pm-progress-page, #pm-history-page, #pm-activity-page, #pm-next-due-page) .progress-filter-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  :is(#pm-progress-page, #pm-history-page, #pm-activity-page, #pm-next-due-page) .progress-filter-bar > .progress-filter {
+    flex: 1 1 155px;
+    min-width: 135px;
+  }
+  :is(#pm-progress-page, #pm-history-page, #pm-activity-page, #pm-next-due-page) .progress-filter-bar > input.progress-filter {
+    flex: 2 1 210px;
+  }
+
+  /* Smooth horizontal scrolling containers for wide tables & charts */
+  .pm-dept-trend-plot,
+  #pmDeptTrendTable,
+  .adm-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Allow vertical scroll on Login screen on short laptop & phone screens */
+  #login-screen {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Disable hover-only glow/lift & infinite orb motion on touch devices */
+  @media (pointer: coarse), (hover: none) {
+    .v45-login-orbs,
+    .v45-login-orb,
+    #v45LoginCanvas,
+    #v45SbGlider,
+    #v45SbTooltip,
+    #v45ChartTip,
+    #v48ChartTip {
+      display: none !important;
+    }
+    .v47-spot-card::after {
+      display: none !important;
+    }
+    #login-screen .login-preview-ring,
+    #login-screen .login-preview-ring-inner i,
+    #login-screen .login-floating-wrench,
+    #login-screen .login-floating-bolt,
+    #login-screen .login-bar-fill,
+    #login-screen .login-brand-badge,
+    #login-screen .btn-login {
+      animation: none !important;
+    }
+  }
+
+  /* ========================================================================
+     PART B: MOBILE DRAWER BACKDROP & RESPONSIVE LAYOUT (<= 720px)
+     ======================================================================== */
+  #v49SidebarBackdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 980;
+    background: rgba(4, 15, 28, 0.56);
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+
+  .v49-mobile-scroll-hint {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    html, body {
+      overflow-x: clip !important;
+      max-width: 100vw;
+    }
+
+    /* Mobile Sidebar Drawer + Backdrop */
+    #sidebar {
+      z-index: 1000 !important;
+      width: min(275px, 84vw) !important;
+      max-width: 84vw !important;
+    }
+    body.sidebar-open #v49SidebarBackdrop {
+      display: block;
+      opacity: 1;
+    }
+    body.sidebar-open {
+      overflow: hidden;
+    }
+
+    /* Mobile Topbar — clean, zero clipping, touch-friendly */
+    .app-topbar {
+      left: 0 !important;
+      right: 0 !important;
+      height: 58px !important;
+      padding: 0 8px !important;
+      gap: 6px !important;
+    }
+    .mobile-menu-button {
+      display: inline-flex !important;
+      width: 38px !important;
+      height: 38px !important;
+      border-radius: 10px !important;
+      flex: 0 0 38px !important;
+    }
+    #topbarPageTitle {
+      font-size: 13.5px !important;
+      gap: 6px !important;
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+    }
+    .topbar-spacer {
+      display: none !important;
+    }
+    .v45-topbar-tools {
+      gap: 5px !important;
+      flex-shrink: 0;
+    }
+    .v45-clock-pill,
+    .v45-net-pill span:not(.v45-net-dot),
+    .v45-cmd-trigger span,
+    .v45-cmd-trigger kbd,
+    .v47-palette-btn span:not(.v47-palette-dot) {
+      display: none !important;
+    }
+    .v45-net-pill,
+    .v45-cmd-trigger,
+    .v47-palette-btn {
+      padding: 0 8px !important;
+      height: 32px !important;
+      min-width: 32px;
+      justify-content: center;
+    }
+    .v47-palette-menu {
+      right: -6px;
+      max-width: calc(100vw - 20px);
+    }
+
+    /* Main Content Padding on Mobile */
+    #app-container .main-content {
+      padding: 68px 8px 24px !important;
+    }
+    #pm-form-page.main-content {
+      padding-bottom: 98px !important;
+    }
+
+    /* PM Form Page on Mobile: smooth horizontal scroll inside card, zero page overflow */
+    #pm-form-page .page-container {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 10px !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    #pm-form-page .page-container > table,
+    #pm-form-page #checklist-container table {
+      min-width: 620px;
+      font-size: 13px !important;
+    }
+    #pm-form-page .v48-deck,
+    #pm-form-page .pm-template-toolbar {
+      position: sticky;
+      left: 0;
+    }
+    .v49-mobile-scroll-hint {
+      display: flex !important;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--v47-accent, #08b7a8);
+      background: var(--v47-tint, rgba(8, 183, 168, 0.10));
+      border: 1px dashed color-mix(in srgb, var(--v47-accent, #08b7a8) 40%, transparent);
+      border-radius: 9px;
+      padding: 6px 10px;
+      margin: 0 0 10px;
+      position: sticky;
+      left: 0;
+    }
+
+    /* Floating Form HUD on Mobile: compact docked bottom bar */
+    #v44FormHud {
+      left: 8px !important;
+      right: 8px !important;
+      bottom: 8px !important;
+      max-width: none !important;
+      padding: 8px 10px !important;
+      gap: 7px !important;
+      border-radius: 14px !important;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    #v44FormHud .v44-hud-bar-wrap {
+      display: none !important;
+    }
+    #v44FormHud .v44-hud-btn {
+      padding: 6px 9px !important;
+      font-size: 11.5px !important;
+    }
+    #v45BackToTop {
+      right: 10px !important;
+      bottom: 76px !important;
+      width: 38px !important;
+      height: 38px !important;
+    }
+
+    /* Touch-friendly Inputs & Filter Bars (14px prevents accidental zoom, 40px tap height) */
+    #app-container .main-content :is(select, input[type="search"], input[type="text"], input[type="month"], input[type="email"], input[type="password"]) {
+      min-height: 40px;
+      font-size: 14px;
+    }
+    :is(#pm-progress-page, #pm-history-page, #pm-activity-page, #pm-next-due-page) .progress-filter-bar > .progress-filter,
+    :is(#pm-progress-page, #pm-history-page, #pm-activity-page, #pm-next-due-page) .progress-filter-bar > input.progress-filter {
+      flex: 1 1 100% !important;
+      width: 100% !important;
+    }
+    :is(#pm-progress-page, #pm-history-page, #pm-activity-page, #pm-next-due-page) .progress-filter-bar > button,
+    #pm-result-note-page .result-note-filter-bar > button,
+    #pm-v23-page .pm-v23-filters > button {
+      flex: 1 1 calc(50% - 6px);
+      min-height: 38px;
+      justify-content: center;
+    }
+
+    /* Next Due Bulk Bar on Mobile */
+    #pm-next-due-page .pm-bulk-due-bar {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+      padding: 12px !important;
+    }
+    #pm-next-due-page .pm-bulk-due-bar select,
+    #pm-next-due-page .pm-bulk-due-bar input,
+    #pm-next-due-page .pm-bulk-due-bar button {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    /* Result Notes Filter Bar on Mobile */
+    #pm-result-note-page .result-note-filter-bar {
+      gap: 8px !important;
+      padding: 12px !important;
+    }
+    #pm-result-note-page .result-note-select,
+    #pm-result-note-page .result-note-form-select {
+      width: 100% !important;
+      max-width: none !important;
+      flex: 1 1 100% !important;
+      min-width: 0 !important;
+    }
+
+    /* Heroes on Mobile */
+    .progress-dashboard-hero,
+    .result-note-hero,
+    .pm-v23-hero {
+      padding: 14px 14px !important;
+      border-radius: 15px !important;
+    }
+    .progress-dashboard-hero {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 10px !important;
+    }
+    .progress-dashboard-title,
+    .pm-v23-hero h1,
+    .result-note-hero h1 {
+      font-size: 19px !important;
+    }
+
+    /* 3D Chart Deck on Mobile */
+    .v48-deck {
+      margin: 10px 0 14px !important;
+      border-radius: 14px !important;
+    }
+    .v48-deck-head {
+      padding: 10px 12px 8px !important;
+      flex-wrap: wrap;
+    }
+    .v48-deck-title {
+      font-size: 13px !important;
+    }
+    .v48-deck-grid,
+    .v48-deck-form .v48-deck-grid {
+      grid-template-columns: 1fr !important;
+      padding: 10px !important;
+      gap: 10px !important;
+    }
+    .v48-chart-card {
+      padding: 10px !important;
+    }
+    .v48-donut-wrap {
+      flex-direction: column !important;
+      gap: 10px !important;
+    }
+    .v48-donut-legend {
+      width: 100%;
+    }
+
+    /* Admin Users & Admin Logs on Mobile */
+    .adm-panel {
+      padding: 13px !important;
+    }
+    .adm-form,
+    .adm-filters {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 10px !important;
+    }
+    .adm-stats {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    .adm-tabs {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Login Screen on Mobile: Form Card FIRST so users log in immediately */
+    #login-screen {
+      padding: 58px 12px 24px !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+    }
+    #login-screen .login-split-layout {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 18px !important;
+      width: 100% !important;
+      max-width: 460px !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+    }
+    #login-screen #login-container {
+      order: -1 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 22px 18px 20px !important;
+    }
+    #login-screen .login-showcase {
+      width: 100% !important;
+      padding: 16px !important;
+    }
+    #login-screen .login-preview-card {
+      min-width: 0 !important;
+      width: 100% !important;
+    }
+    #login-screen .login-feature-grid {
+      grid-template-columns: 1fr !important;
+    }
+    #login-theme-toggle {
+      top: 10px !important;
+      right: 10px !important;
+    }
+  }
+
+  /* ========================================================================
+     PART C: POINTER-TARGETED SCROLL ISOLATION (V49.1)
+     Wherever the mouse hovers, ONLY that panel scrolls (Zero Scroll Chaining).
+     ======================================================================== */
+  html {
+    overscroll-behavior-y: none;
+    overflow-x: clip;
+  }
+  body {
+    overflow-x: clip !important;
+    overscroll-behavior-y: none;
+  }
+
+  /* Isolate Sidebar & all nested Sidebar lists from ever scrolling the main page */
+  #sidebar,
+  #sidebar .sidebar-scroll,
+  #sidebar .pm-side-form-list,
+  #sidebar .pm-quick-find-results,
+  #sidebar #pmHiddenFormList,
+  #sidebar .result-note-side-form-list,
+  #sidebar .result-note-side-form-buttons {
+    overscroll-behavior: contain !important;
+    overscroll-behavior-y: contain !important;
+  }
+  #sidebar .sidebar-scroll {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Isolate scrollable panels, modals & dropdowns on all main pages */
+  .pm-v23-list,
+  #v45CmdBackdrop,
+  #v45CmdList,
+  #pmCatalogDialog,
+  dialog.v46-modal-dialog,
+  .v47-palette-menu,
+  #login-screen {
+    overscroll-behavior: contain !important;
+  }
+  .pm-dept-trend-plot,
+  #pmDeptTrendTable,
+  .adm-table-wrap,
+  #pm-form-page .page-container {
+    overscroll-behavior-x: contain;
+  }
+
+
+  /* ========================================================================
+     PART D: CHROMIUM-SAFE PM TABLE CELL HIGHLIGHTING (V49.2)
+     Paint OK/NO background directly on <td> (never <tr>) and disable <td>
+     background transitions so hovering NEVER wipes table row colors.
+     ======================================================================== */
+  #pm-form-page #checklist-container td {
+    transition: none !important;
+  }
+  #pm-form-page #checklist-container tr[data-pm-check="1"] {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  /* Neutralize legacy enhancements.css tbody tr:hover td gradient on PM checklist */
+  #pm-form-page #checklist-container tbody tr:hover td {
+    background-image: none !important;
+  }
+
+  /* Unchecked row hover */
+  #pm-form-page #checklist-container tr[data-pm-check="1"]:not(.v49-row-ok):not(.v49-row-no):hover > td {
+    background-color: rgba(8, 183, 168, 0.08) !important;
+  }
+  html[data-theme="dark"] #pm-form-page #checklist-container tr[data-pm-check="1"]:not(.v49-row-ok):not(.v49-row-no):hover > td {
+    background-color: rgba(56, 189, 248, 0.11) !important;
+  }
+
+  /* Checked OK row (Light & Dark) — stays green on hover and becomes slightly richer */
+  #pm-form-page #checklist-container tr.v49-row-ok > td {
+    background-color: rgba(22, 163, 74, 0.095) !important;
+  }
+  #pm-form-page #checklist-container tr.v49-row-ok:hover > td {
+    background-color: rgba(22, 163, 74, 0.155) !important;
+  }
+  #pm-form-page #checklist-container tr.v49-row-ok > td:first-child {
+    box-shadow: inset 4px 0 0 #16a34a !important;
+  }
+  html[data-theme="dark"] #pm-form-page #checklist-container tr.v49-row-ok > td {
+    background-color: rgba(34, 197, 94, 0.15) !important;
+  }
+  html[data-theme="dark"] #pm-form-page #checklist-container tr.v49-row-ok:hover > td {
+    background-color: rgba(34, 197, 94, 0.23) !important;
+  }
+
+  /* Checked NO row (Light & Dark) — stays rose on hover and becomes slightly richer */
+  #pm-form-page #checklist-container tr.v49-row-no > td {
+    background-color: rgba(229, 72, 77, 0.10) !important;
+  }
+  #pm-form-page #checklist-container tr.v49-row-no:hover > td {
+    background-color: rgba(229, 72, 77, 0.165) !important;
+  }
+  #pm-form-page #checklist-container tr.v49-row-no > td:first-child {
+    box-shadow: inset 4px 0 0 #e5484d !important;
+  }
+  html[data-theme="dark"] #pm-form-page #checklist-container tr.v49-row-no > td {
+    background-color: rgba(244, 63, 94, 0.17) !important;
+  }
+  html[data-theme="dark"] #pm-form-page #checklist-container tr.v49-row-no:hover > td {
+    background-color: rgba(244, 63, 94, 0.25) !important;
+  }
+
+
+  /* ========================================================================
+     PART E: FORM HUD RESULT NOTE DIRECT-JUMP BUTTON (V49.4)
+     ======================================================================== */
+  .v44-hud-btn.v49-hud-note {
+    background: linear-gradient(135deg, #8b5cf6, #ec4899) !important;
+    color: #ffffff !important;
+  }
+  .v44-hud-btn.v49-hud-note:hover {
+    filter: brightness(1.08);
+  }
+  .v44-hud-btn.v49-hud-note.is-empty {
+    background: linear-gradient(135deg, #64748b, #475569) !important;
+    opacity: 0.78;
+  }
+  .v49-hud-note-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.26);
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .v49-hud-note-badge[hidden] {
+    display: none !important;
+  }
+}
+@media print {
+  #v49SidebarBackdrop,
+  .v49-mobile-scroll-hint {
+    display: none !important;
+  }
+}

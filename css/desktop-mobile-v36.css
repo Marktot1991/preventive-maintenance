@@ -1,0 +1,5 @@
+/* V36: use a desktop-sized layout viewport on mobile.
+   Keep browser pinch zoom enabled; do not change printed PM forms. */
+@media screen {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+}

@@ -1,0 +1,85 @@
+/* ==========================================================================
+   PM Dashboard V51 — 60fps Compositor, Paint Containment & Virtualization Layer
+   Screen-only (@media screen), preserves 100% of V50 vibrant colors & Print/PDF.
+   ========================================================================== */
+@media screen {
+  /* 1. Virtualize off-screen equipment tables on long PM forms (huge scroll speedup on 100-200 row forms!) */
+  #pm-form-page #checklist-container > table {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 260px;
+    contain: layout style;
+  }
+
+  /* 2. Paint & layout containment on independent dashboard cards & chart decks */
+  .v48-chart-card,
+  #pm-progress-page .pm-visual-chart-panel,
+  #pm-progress-page .progress-dept-panel,
+  #pm-progress-page .progress-repair-panel,
+  #pm-progress-page .progress-card,
+  #pm-history-page .progress-card,
+  #pm-next-due-page .progress-card,
+  #pm-v23-page .pm-v23-stat,
+  #pm-next-due-page .pm-schedule-card,
+  #pm-history-page .pm-snapshot-card {
+    contain: layout style;
+  }
+
+  /* 3. Eliminate static idle GPU drop-shadow layers while keeping vibrant colors */
+  html[data-theme="dark"] .v48-card-title i,
+  html[data-theme="dark"] .v48-donut-center-num,
+  #pm-form-page .radio-ok:checked,
+  #pm-form-page .radio-no:checked,
+  #topbarPageTitle i {
+    filter: none !important;
+  }
+
+  /* 4. Stop idle infinite pulsing dot animations inside decks/heroes during scroll */
+  .v48-live-dot,
+  #pm-progress-page .progress-hero-badge .v45-live-dot {
+    animation: none !important;
+  }
+
+  /* 5. Lightweight hover on table rows & list rows (color change only, zero shadow/transform reflow) */
+  #pm-form-page #checklist-container tr,
+  #pm-form-page #checklist-container td,
+  #pm-history-page .pm-custom-row,
+  #pm-next-due-page .pm-custom-row,
+  #pm-activity-page .pm-activity-row,
+  #pm-users-page .adm-table tbody tr,
+  #pm-logs-page .adm-table tbody tr {
+    transition: none !important;
+  }
+
+  /* 6. Disable page-enter scale transform animation on very tall pages so sticky/scroll stays silky */
+  .main-content.v47-page-enter > .page-container {
+    animation: v51FadeQuick 0.16s ease-out both !important;
+  }
+  @keyframes v51FadeQuick {
+    from { opacity: 0.72; }
+    to   { opacity: 1; }
+  }
+
+  /* 7. Prevent browser scroll-anchoring jumps when content-visibility reveals tables/rows */
+  #pm-form-page,
+  #pm-progress-page,
+  #pm-history-page,
+  #pm-activity-page,
+  #pm-next-due-page,
+  #pm-v23-page,
+  #pm-result-note-page {
+    overflow-anchor: none;
+  }
+}
+
+/* 100% Print / PDF Safe: ensure all tables render completely for print */
+@media print {
+  #pm-form-page #checklist-container > table,
+  #history-rows .pm-custom-row,
+  #nextdue-rows .pm-custom-row,
+  #activity-log-rows .pm-activity-row,
+  #pmV23List .pm-v23-row,
+  #resultNoteGroups .result-note-card {
+    content-visibility: visible !important;
+    contain: none !important;
+  }
+}

@@ -17,7 +17,18 @@
   #login-screen,
   .sidebar,
   .app-topbar,
-  #loading{
+  #loading,
+  body.is-administrator #pm-template-edit-toolbar,
+  body.is-administrator .pm-template-toolbar,
+  body.is-administrator .admin-only,
+  body.printing-group #print-group-container #pm-template-edit-toolbar,
+  body.printing-group #print-group-container .pm-template-toolbar,
+  body.printing-group #print-group-container .admin-only,
+  #pm-template-edit-toolbar,
+  .pm-template-toolbar,
+  .pm-add-task-panel,
+  .pm-template-row-actions,
+  .v48-deck{
     display:none!important;
   }
   body.printing-group > *:not(#print-group-container){

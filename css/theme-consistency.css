@@ -1,0 +1,84 @@
+/* Screen controls and generated report content share a palette. */
+@media screen {
+  html[data-theme="light"] {
+    color-scheme: light;
+    --pm-field: #ffffff; --pm-ink: #18394d; --pm-secondary: #455f70;
+    --pm-outline: #718999; --pm-focus: #007571; --pm-soft: #eaf3f6;
+    --pm-ok: #076547; --pm-no: #9c263e; --pm-warn: #784f04;
+    --pm-error-bg: #fff0f2; --pm-ok-bg: #e5f5ec;
+    --pm-nav: #23465d;
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --pm-field: #142a3a; --pm-ink: #ecf6fb; --pm-secondary: #b2c9d7;
+    --pm-outline: #668696; --pm-focus: #77e1d2; --pm-soft: #203b4e;
+    --pm-ok: #86e6bb; --pm-no: #ffa4b1; --pm-warn: #f3cd85;
+    --pm-error-bg: #432533; --pm-ok-bg: #18392e;
+    --pm-nav: #122c40;
+  }
+
+  html[data-theme] #login-screen #login-container :is(#username,#password) {
+    color: var(--pm-ink) !important;
+    -webkit-text-fill-color: var(--pm-ink);
+    caret-color: var(--pm-ink);
+    background: var(--pm-field) !important;
+    border-color: var(--pm-outline) !important;
+    box-shadow: none !important;
+  }
+  html[data-theme] #login-screen #login-container :is(#username,#password)::placeholder {
+    color: var(--pm-secondary) !important;
+    -webkit-text-fill-color: var(--pm-secondary);
+    opacity: 1;
+  }
+  html[data-theme] #login-screen #login-container :is(#username,#password):focus {
+    border-color: var(--pm-focus) !important;
+    outline: 2px solid var(--pm-focus) !important;
+    outline-offset: 1px;
+  }
+  /* The inset paint covers the browser's autofill background even after blur. */
+  html[data-theme] #login-screen #login-container :is(#username,#password):is(:autofill,:-webkit-autofill) {
+    box-shadow: inset 0 0 0 100px var(--pm-field) !important;
+    -webkit-text-fill-color: var(--pm-ink) !important;
+  }
+  html[data-theme] #login-screen #login-container :is(.login-field label,.login-input-icon,.password-toggle) {color: var(--pm-secondary) !important;}
+  html[data-theme] #login-screen #login-container .forgot-link {color: var(--pm-focus) !important;}
+  html[data-theme] #login-screen :is(#login-error,#forgot-status.is-error) {color:var(--pm-no);background:var(--pm-error-bg);border-color:var(--pm-no);}
+  html[data-theme] #login-screen #forgot-status.is-success {color:var(--pm-ok);background:var(--pm-ok-bg);}
+  html[data-theme] #login-screen #forgot-status.is-loading {color:var(--pm-ink);background:var(--pm-soft);}
+  html[data-theme] #login-screen .login-preview-card {background:var(--pm-soft) !important;border-color:var(--pm-outline) !important;}
+  html[data-theme] #login-screen :is(.login-preview-title,.login-preview-chips span) {color:var(--pm-ink) !important;}
+  html[data-theme] #login-screen :is(.login-preview-sub,.login-preview-foot,.login-preview-tag) {color:var(--pm-secondary) !important;}
+  html[data-theme] #login-screen :is(.login-preview-chips span,.login-preview-tag,.login-preview-ring-inner) {background:var(--pm-field) !important;}
+  html[data-theme] #login-screen .login-preview-status {color:var(--pm-ok) !important;background:var(--pm-ok-bg);}
+  html[data-theme] #login-screen .login-preview-ring-inner {color:var(--pm-focus);}
+  html[data-theme] #login-screen :is(.login-floating-wrench,.login-floating-bolt) {color:var(--pm-focus);background:var(--pm-field);}
+  html[data-theme] #login-screen #login-container .login-title {color:var(--pm-ink) !important;-webkit-text-fill-color:var(--pm-ink) !important;}
+  html[data-theme] #login-screen .login-bar-track {background:var(--pm-outline);}
+
+  html[data-theme] #app-container #sidebar,
+  html[data-theme] #app-container .app-topbar {background:var(--pm-nav) !important;}
+  html[data-theme] #app-container #pmQuickFindInput,
+  html[data-theme] #app-container :is(#pm-progress-page,#pm-history-page,#pm-activity-page,#pm-next-due-page,#pm-v23-page,#pm-result-note-page,#pm-users-page,#pm-logs-page)
+    :is(.progress-filter,.result-note-select,.pm-inline-month-input,.pm-v23-filters input,.pm-v23-filters select,.adm-panel input,.adm-panel select) {
+    background:var(--pm-field) !important;color:var(--pm-ink) !important;border-color:var(--pm-outline) !important;
+  }
+  html[data-theme] #app-container #pmQuickFindInput::placeholder,
+  html[data-theme] #app-container .main-content input::placeholder {color:var(--pm-secondary);opacity:1;}
+  html[data-theme] #app-container #pmQuickFindResults {background:var(--pm-field);}
+  html[data-theme] #pmQuickFindResults :is(.pm-quick-find-option,strong,span) {color:var(--pm-ink);}
+  html[data-theme] #pmQuickFindResults small {color:var(--pm-secondary);}
+  html[data-theme] #app-container .main-content select option {background:var(--pm-field) !important;color:var(--pm-ink) !important;}
+  html[data-theme] #app-container :is(button,a,input,select,textarea,summary):focus-visible {outline:2px solid var(--pm-focus) !important;outline-offset:2px;}
+  html[data-theme] #app-container #sidebar :focus-visible {outline-color:#89eadd !important;}
+  html[data-theme] #app-container #pm-progress-page .pm-v23-open {color:var(--pm-focus);}
+  html[data-theme] #app-container #pm-form-page .equipment-description {color:var(--pm-no) !important;}
+  html[data-theme] #app-container #pm-result-note-page .result-note-status.is-ok,
+  html[data-theme] #app-container .adm-panel :is(.adm-msg.ok,.adm-badge.online,.adm-badge.admin) {color:var(--pm-ok);}
+  html[data-theme] #app-container #pm-result-note-page .result-note-status.is-no,
+  html[data-theme] #app-container .adm-panel .adm-msg.err {color:var(--pm-no);}
+  html[data-theme] #app-container .adm-panel .adm-badge.administrator {color:var(--pm-ink);}
+  html[data-theme] #app-container .adm-panel :is(.adm-tab.active,.adm-btn:not(.secondary):not(.danger)) {background:var(--pm-focus);color:var(--pm-field);}
+  html[data-theme] #pm-v23-page .pm-v23-badge.muted {color:var(--pm-secondary);}
+  html[data-theme="light"] #pm-v23-page .pm-v23-month.selected {background:#d9efee;color:#16464a;border-color:#217a76;}
+  html[data-theme="light"] #pm-v23-page .pm-v23-month.selected small {color:#375f63;}
+}

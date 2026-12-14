@@ -1,0 +1,546 @@
+/* ==========================================================================
+   PM Dashboard V50 — High-Contrast Vibrant Color System (All 12 Views)
+   Rich Jewel-Tone Heroes · Color-Coded KPI Cards · Deep Contrasting Headers
+   100% @media screen · 60fps Safe · Crisp Light & Dark · Zero Print Impact
+   ========================================================================== */
+@media screen {
+  /* ========================================================================
+     1. PAGE-SIGNATURE JEWEL-TONE GRADIENTS & CONTRAST TOKENS
+     ======================================================================== */
+  :root {
+    --v50-hero-bg: linear-gradient(125deg, #0b2545 0%, #0e5a8a 52%, #0d9488 100%);
+    --v50-hero-border: rgba(56, 189, 248, 0.45);
+    --v50-thead-bg: linear-gradient(95deg, #0f2942 0%, #163d61 55%, #0f4c64 100%);
+    --v50-chrome-top: linear-gradient(90deg, #0b1f34 0%, #102d4a 52%, #16264a 100%);
+    --v50-chrome-side: linear-gradient(180deg, #091a2c 0%, #0e263e 52%, #121f3d 100%);
+  }
+
+  /* Distinct Signature Jewel Gradients per Page (Auto Mode) */
+  body[data-v47-page="form"]         { --v50-hero-bg: linear-gradient(125deg, #064e3b 0%, #0f766e 52%, #0284c7 100%); --v50-thead-bg: linear-gradient(95deg, #064e3b 0%, #0f5c63 55%, #0c4a6e 100%); }
+  body[data-v47-page="progress"]     { --v50-hero-bg: linear-gradient(125deg, #0b2545 0%, #0369a1 52%, #0d9488 100%); --v50-thead-bg: linear-gradient(95deg, #0f2942 0%, #12456e 55%, #0f5966 100%); }
+  body[data-v47-page="result-note"]  { --v50-hero-bg: linear-gradient(125deg, #2e1065 0%, #6d28d9 52%, #db2777 100%); --v50-thead-bg: linear-gradient(95deg, #3b0764 0%, #5b21b6 55%, #9d174d 100%); }
+  body[data-v47-page="history"]      { --v50-hero-bg: linear-gradient(125deg, #0c2444 0%, #1d4ed8 54%, #0284c7 100%); --v50-thead-bg: linear-gradient(95deg, #0f2547 0%, #1e40af 55%, #0369a1 100%); }
+  body[data-v47-page="activity"]     { --v50-hero-bg: linear-gradient(125deg, #451a03 0%, #c2410c 52%, #f59e0b 100%); --v50-thead-bg: linear-gradient(95deg, #431407 0%, #9a3412 55%, #b45309 100%); }
+  body[data-v47-page="next-due"]     { --v50-hero-bg: linear-gradient(125deg, #064e3b 0%, #047857 52%, #0891b2 100%); --v50-thead-bg: linear-gradient(95deg, #064e3b 0%, #065f46 55%, #155e75 100%); }
+  body[data-v47-page="v23-pending"]  { --v50-hero-bg: linear-gradient(125deg, #451a03 0%, #b45309 52%, #f59e0b 100%); --v50-thead-bg: linear-gradient(95deg, #451a03 0%, #92400e 55%, #b45309 100%); }
+  body[data-v47-page="v23-overdue"]  { --v50-hero-bg: linear-gradient(125deg, #4c0519 0%, #be123c 52%, #f43f5e 100%); --v50-thead-bg: linear-gradient(95deg, #4c0519 0%, #9f1239 55%, #be123c 100%); }
+  body[data-v47-page="v23-abnormal"] { --v50-hero-bg: linear-gradient(125deg, #431407 0%, #c2410c 52%, #e11d48 100%); --v50-thead-bg: linear-gradient(95deg, #431407 0%, #9a3412 55%, #be123c 100%); }
+  body[data-v47-page="v23-calendar"] { --v50-hero-bg: linear-gradient(125deg, #1e1b4b 0%, #4338ca 52%, #7c3aed 100%); --v50-thead-bg: linear-gradient(95deg, #1e1b4b 0%, #3730a3 55%, #6d28d9 100%); }
+  body[data-v47-page="users"]        { --v50-hero-bg: linear-gradient(125deg, #3b0764 0%, #9333ea 52%, #c026d3 100%); --v50-thead-bg: linear-gradient(95deg, #3b0764 0%, #7e22ce 55%, #a21caf 100%); }
+  body[data-v47-page="logs"]         { --v50-hero-bg: linear-gradient(125deg, #082f49 0%, #0369a1 52%, #4f46e5 100%); --v50-thead-bg: linear-gradient(95deg, #082f49 0%, #075985 55%, #3730a3 100%); }
+
+  /* Preset Overrides (Synced with Topbar Palette Switcher) */
+  html[data-v47-preset="aurora"]  body { --v50-hero-bg: linear-gradient(125deg, #083344 0%, #0e7490 50%, #4f46e5 100%); --v50-thead-bg: linear-gradient(95deg, #083344 0%, #155e75 55%, #3730a3 100%); }
+  html[data-v47-preset="sunset"]  body { --v50-hero-bg: linear-gradient(125deg, #450a0a 0%, #c2410c 50%, #e11d48 100%); --v50-thead-bg: linear-gradient(95deg, #450a0a 0%, #9a3412 55%, #be123c 100%); }
+  html[data-v47-preset="cyber"]   body { --v50-hero-bg: linear-gradient(125deg, #2e1065 0%, #7c3aed 50%, #db2777 100%); --v50-thead-bg: linear-gradient(95deg, #2e1065 0%, #6d28d9 55%, #9d174d 100%); }
+  html[data-v47-preset="emerald"] body { --v50-hero-bg: linear-gradient(125deg, #052e16 0%, #047857 50%, #0d9488 100%); --v50-thead-bg: linear-gradient(95deg, #052e16 0%, #065f46 55%, #115e59 100%); }
+  html[data-v47-preset="gold"]    body { --v50-hero-bg: linear-gradient(125deg, #451a03 0%, #b45309 50%, #be123c 100%); --v50-thead-bg: linear-gradient(95deg, #451a03 0%, #92400e 55%, #9f1239 100%); }
+
+  /* ========================================================================
+     2. PAGE CANVASES — CLEAN CONTRAST BACKDROP FOR LIGHT & DARK
+     ======================================================================== */
+  html[data-theme="light"] body {
+    background:
+      radial-gradient(ellipse at 12% 8%, rgba(14, 165, 233, 0.13), transparent 40%),
+      radial-gradient(ellipse at 88% 85%, rgba(139, 92, 246, 0.12), transparent 44%),
+      linear-gradient(140deg, #e7f1f8 0%, #eef2fa 52%, #e9f3f5 100%) !important;
+  }
+  html[data-theme="dark"] body {
+    background:
+      radial-gradient(ellipse at 14% 10%, rgba(6, 182, 212, 0.22), transparent 40%),
+      radial-gradient(ellipse at 86% 84%, rgba(139, 92, 246, 0.22), transparent 44%),
+      linear-gradient(145deg, #05111e 0%, #091b2e 52%, #0d1630 100%) !important;
+  }
+
+  /* Keep secondary page wrappers transparent so the rich canvas & cards pop cleanly */
+  html[data-theme="light"] :is(#pm-progress-page, #pm-history-page, #pm-activity-page, #pm-next-due-page, #pm-v23-page, #pm-result-note-page, #pm-users-page, #pm-logs-page) {
+    background: transparent !important;
+  }
+  html[data-theme="dark"] :is(#pm-progress-page, #pm-history-page, #pm-activity-page, #pm-next-due-page, #pm-v23-page, #pm-result-note-page, #pm-users-page, #pm-logs-page) {
+    background: transparent !important;
+  }
+
+  /* ========================================================================
+     3. DEEP MIDNIGHT CHROME (SIDEBAR + TOPBAR) FOR MAXIMUM ICON & PILL POP
+     ======================================================================== */
+  html[data-theme] #app-container #sidebar {
+    background: var(--v50-chrome-side) !important;
+    border-right: 1px solid rgba(56, 189, 248, 0.24) !important;
+    box-shadow: 4px 0 24px rgba(4, 15, 28, 0.26) !important;
+  }
+  html[data-theme] #app-container .app-topbar {
+    background: var(--v50-chrome-top) !important;
+    border-bottom: 0 !important;
+    box-shadow: 0 6px 22px rgba(4, 15, 28, 0.24) !important;
+  }
+  #app-container .app-topbar::after {
+    height: 3px !important;
+  }
+
+  /* Crisp Active Sidebar Pill (Vibrant Gradient + Pure White Text) */
+  #app-container #sidebar .sidebar-link.active {
+    background: linear-gradient(95deg, var(--v47-accent), var(--v47-accent-2)) !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    box-shadow: 0 6px 18px var(--v47-glow), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+  }
+  #app-container #sidebar .sidebar-link.active i {
+    color: #ffffff !important;
+  }
+
+  /* Distinct Department Toggle Borders & Tinted Surfaces */
+  #sidebar .pm-dept-toggle[aria-controls="pm-dept-body-em1"]   { border-left: 3px solid rgba(56, 189, 248, 0.65) !important; }
+  #sidebar .pm-dept-toggle[aria-controls="pm-dept-body-em2"]   { border-left: 3px solid rgba(167, 139, 250, 0.65) !important; }
+  #sidebar .pm-dept-toggle[aria-controls="pm-dept-body-resin"] { border-left: 3px solid rgba(251, 191, 36, 0.65) !important; }
+  #sidebar .pm-dept-toggle[aria-controls="pm-dept-body-wwt"]   { border-left: 3px solid rgba(52, 211, 153, 0.65) !important; }
+
+  #sidebar .pm-dept-toggle[aria-controls="pm-dept-body-em1"][aria-expanded="true"]   { background: rgba(56, 189, 248, 0.20) !important; border-color: rgba(56, 189, 248, 0.55) !important; }
+  #sidebar .pm-dept-toggle[aria-controls="pm-dept-body-em2"][aria-expanded="true"]   { background: rgba(167, 139, 250, 0.20) !important; border-color: rgba(167, 139, 250, 0.55) !important; }
+  #sidebar .pm-dept-toggle[aria-controls="pm-dept-body-resin"][aria-expanded="true"] { background: rgba(251, 191, 36, 0.20) !important; border-color: rgba(251, 191, 36, 0.55) !important; }
+  #sidebar .pm-dept-toggle[aria-controls="pm-dept-body-wwt"][aria-expanded="true"]   { background: rgba(52, 211, 153, 0.20) !important; border-color: rgba(52, 211, 153, 0.55) !important; }
+
+  /* ========================================================================
+     4. BOLD JEWEL-TONE HERO BANNERS (HIGH-CONTRAST IN BOTH LIGHT & DARK!)
+     ======================================================================== */
+  html[data-theme] #app-container :is(
+    #pm-progress-page, #pm-history-page, #pm-activity-page,
+    #pm-next-due-page, #pm-users-page, #pm-logs-page
+  ) .progress-dashboard-hero,
+  html[data-theme] #app-container #pm-result-note-page .result-note-hero,
+  html[data-theme] #app-container #pm-v23-page .pm-v23-hero {
+    background: var(--v50-hero-bg) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 14px 34px rgba(10, 26, 48, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+  }
+
+  /* Crisp Pure-White Titles & Bright Subtitles on All Hero Banners */
+  html[data-theme] #app-container :is(.progress-dashboard-hero, .result-note-hero, .pm-v23-hero) :is(
+    .progress-dashboard-title, h1
+  ) {
+    color: #ffffff !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22) !important;
+  }
+  html[data-theme] #app-container :is(.progress-dashboard-hero, .result-note-hero, .pm-v23-hero) :is(
+    .progress-dashboard-subtitle, p
+  ) {
+    color: rgba(240, 249, 255, 0.88) !important;
+  }
+
+  /* High-Contrast Luminous Hero Badge & Icon */
+  html[data-theme] #app-container .progress-dashboard-hero .progress-hero-badge {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border: 1px solid rgba(255, 255, 255, 0.34) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16) !important;
+  }
+  html[data-theme] #app-container .progress-dashboard-hero .progress-hero-badge i {
+    color: #fde047 !important;
+  }
+  html[data-theme] #app-container :is(.result-note-hero-icon, .pm-v23-hero-icon) {
+    background: rgba(255, 255, 255, 0.18) !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22) !important;
+  }
+  html[data-theme] #app-container .pm-v23-hero .pm-v23-refresh,
+  html[data-theme] #app-container .progress-dashboard-hero .progress-refresh-btn {
+    background: #ffffff !important;
+    color: #0f2942 !important;
+    border: 1px solid rgba(255, 255, 255, 0.65) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.20) !important;
+    font-weight: 800 !important;
+  }
+  html[data-theme] #app-container .pm-v23-hero .pm-v23-refresh:hover,
+  html[data-theme] #app-container .progress-dashboard-hero .progress-refresh-btn:hover {
+    background: #f0f9ff !important;
+    color: #0369a1 !important;
+  }
+
+  /* ========================================================================
+     5. HIGH-CONTRAST COLOR-CODED KPI CARDS (4 DISTINCT JEWEL ACCENTS)
+     ======================================================================== */
+  /* Light Theme — Crisp Tinted Surfaces + Bold Top Bars + Deep Vivid Numbers */
+  html[data-theme="light"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > * {
+    border-radius: 15px !important;
+    box-shadow: 0 8px 22px rgba(15, 38, 64, 0.08) !important;
+  }
+  html[data-theme="light"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+1) {
+    background: linear-gradient(150deg, #ffffff 0%, #e6fbf5 100%) !important;
+    border: 1.5px solid #6ee7b7 !important;
+  }
+  html[data-theme="light"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+2) {
+    background: linear-gradient(150deg, #ffffff 0%, #e8f3ff 100%) !important;
+    border: 1.5px solid #7dd3fc !important;
+  }
+  html[data-theme="light"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+3) {
+    background: linear-gradient(150deg, #ffffff 0%, #fff7e0 100%) !important;
+    border: 1.5px solid #fcd34d !important;
+  }
+  html[data-theme="light"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+4) {
+    background: linear-gradient(150deg, #ffffff 0%, #ffe9ee 100%) !important;
+    border: 1.5px solid #fda4af !important;
+  }
+
+  /* Strong Numeric & Label Contrast in Light Theme */
+  html[data-theme="light"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+1) :is(.progress-card-value, strong, b) { color: #047857 !important; }
+  html[data-theme="light"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+2) :is(.progress-card-value, strong, b) { color: #1d4ed8 !important; }
+  html[data-theme="light"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+3) :is(.progress-card-value, strong, b) { color: #b45309 !important; }
+  html[data-theme="light"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+4) :is(.progress-card-value, strong, b) { color: #be123c !important; }
+
+  html[data-theme="light"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) :is(.progress-card-label, .pm-v23-stat-label) {
+    color: #1e3a52 !important;
+    font-weight: 800 !important;
+  }
+  html[data-theme="light"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) :is(.progress-card-sub, small) {
+    color: #475569 !important;
+    font-weight: 600 !important;
+  }
+
+  /* Dark Theme — Deep Saturated Jewel-Tinted KPI Cards + Neon Numbers */
+  html[data-theme="dark"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > * {
+    border-radius: 15px !important;
+    box-shadow: 0 12px 28px rgba(0, 6, 18, 0.45) !important;
+  }
+  html[data-theme="dark"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+1) {
+    background: linear-gradient(150deg, #0b2b2c 0%, #0a1b2a 100%) !important;
+    border: 1.5px solid rgba(52, 211, 153, 0.48) !important;
+  }
+  html[data-theme="dark"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+2) {
+    background: linear-gradient(150deg, #0d2547 0%, #0a182d 100%) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.48) !important;
+  }
+  html[data-theme="dark"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+3) {
+    background: linear-gradient(150deg, #33220c 0%, #1a1626 100%) !important;
+    border: 1.5px solid rgba(251, 191, 36, 0.48) !important;
+  }
+  html[data-theme="dark"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+4) {
+    background: linear-gradient(150deg, #381122 0%, #191326 100%) !important;
+    border: 1.5px solid rgba(251, 113, 133, 0.50) !important;
+  }
+
+  html[data-theme="dark"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+1) :is(.progress-card-value, strong, b) { color: #34d399 !important; }
+  html[data-theme="dark"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+2) :is(.progress-card-value, strong, b) { color: #38bdf8 !important; }
+  html[data-theme="dark"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+3) :is(.progress-card-value, strong, b) { color: #fbbf24 !important; }
+  html[data-theme="dark"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) > *:nth-child(4n+4) :is(.progress-card-value, strong, b) { color: #fb7185 !important; }
+
+  html[data-theme="dark"] #app-container :is(#progress-summary, #history-summary, #nextdue-summary, #pmV23Summary, .adm-stats) :is(.progress-card-label, .pm-v23-stat-label) {
+    color: #e2f1fc !important;
+    font-weight: 700 !important;
+  }
+
+  /* Result Note Summary Pills */
+  html[data-theme="light"] #pm-result-note-page .result-note-summary-item {
+    background: linear-gradient(135deg, #ffffff, #f3e8ff) !important;
+    border: 1.5px solid #c4b5fd !important;
+    color: #3b0764 !important;
+  }
+  html[data-theme="light"] #pm-result-note-page .result-note-summary-item strong { color: #7c3aed !important; }
+  html[data-theme="dark"] #pm-result-note-page .result-note-summary-item {
+    background: linear-gradient(135deg, #251548, #141c38) !important;
+    border: 1.5px solid rgba(192, 132, 252, 0.45) !important;
+    color: #f3e8ff !important;
+  }
+  html[data-theme="dark"] #pm-result-note-page .result-note-summary-item strong { color: #e879f9 !important; }
+
+  /* ========================================================================
+     6. PM CHECKLIST FORM (#pm-form-page) — CRISP CONTRAST ON SCREEN ONLY
+     ======================================================================== */
+  html[data-theme="light"] #pm-form-page .page-container {
+    background: #ffffff !important;
+    border: 1.5px solid #bdd6e8 !important;
+    box-shadow: 0 14px 36px rgba(15, 42, 68, 0.11) !important;
+  }
+  html[data-theme="dark"] #pm-form-page .page-container {
+    background: #0c1d2f !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.28) !important;
+    box-shadow: 0 18px 42px rgba(0, 6, 18, 0.55) !important;
+  }
+
+  /* Keep original PM Form table header (.header-bg / .sub-header-bg / .equipment-description) colors */
+
+  /* Stronger OK/NO row tints on <td> (Chromium paint-safe, overrides V49.2 softly) */
+  html[data-theme="light"] #pm-form-page #checklist-container tr.v49-row-ok > td {
+    background-color: rgba(16, 185, 129, 0.12) !important;
+  }
+  html[data-theme="light"] #pm-form-page #checklist-container tr.v49-row-ok:hover > td {
+    background-color: rgba(16, 185, 129, 0.19) !important;
+  }
+  html[data-theme="light"] #pm-form-page #checklist-container tr.v49-row-no > td {
+    background-color: rgba(244, 63, 94, 0.13) !important;
+  }
+  html[data-theme="light"] #pm-form-page #checklist-container tr.v49-row-no:hover > td {
+    background-color: rgba(244, 63, 94, 0.21) !important;
+  }
+
+  /* ========================================================================
+     7. DEEP CONTRASTING TABLE HEADERS & PANEL HEADERS (EVERY DASHBOARD PAGE)
+     ======================================================================== */
+  /* Table Column Headers: Deep Jewel Navy with Crisp White Text */
+  html[data-theme] #app-container :is(
+    .progress-list-head,
+    .pm-history-table-head,
+    .pm-nextdue-table-head,
+    .pm-activity-head,
+    .adm-table thead th
+  ) {
+    background: var(--v50-thead-bg) !important;
+    color: #f8fafc !important;
+    border-bottom: 2px solid var(--v47-accent, #06b6d4) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em;
+  }
+
+  /* Detail Panel & Work Center Panel Cards */
+  html[data-theme="light"] #app-container :is(
+    .progress-detail-panel,
+    .progress-dept-panel,
+    .progress-repair-section,
+    .progress-repair-panel,
+    .pm-visual-chart-panel,
+    .pm-dept-trend,
+    .pm-v23-panel,
+    .result-note-department,
+    .adm-panel
+  ) {
+    background: #ffffff !important;
+    border: 1.5px solid #cbdceb !important;
+    box-shadow: 0 10px 26px rgba(15, 42, 68, 0.08) !important;
+  }
+  html[data-theme="dark"] #app-container :is(
+    .progress-detail-panel,
+    .progress-dept-panel,
+    .progress-repair-section,
+    .progress-repair-panel,
+    .pm-visual-chart-panel,
+    .pm-dept-trend,
+    .pm-v23-panel,
+    .result-note-department,
+    .adm-panel
+  ) {
+    background: linear-gradient(155deg, #0d2238 0%, #081726 100%) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.26) !important;
+    box-shadow: 0 14px 32px rgba(0, 6, 18, 0.50) !important;
+  }
+
+  /* Panel Header Strips with Crisp Accent Contrast */
+  html[data-theme="light"] #app-container :is(
+    .progress-detail-head,
+    .progress-dept-head,
+    .progress-repair-header,
+    .progress-repair-panel-head,
+    .pm-v23-panel-heading
+  ) {
+    background: linear-gradient(95deg, #e0f2fe 0%, #eef2ff 60%, #f0fdfa 100%) !important;
+    border-bottom: 1.5px solid #bae6fd !important;
+  }
+  html[data-theme="dark"] #app-container :is(
+    .progress-detail-head,
+    .progress-dept-head,
+    .progress-repair-header,
+    .progress-repair-panel-head,
+    .pm-v23-panel-heading
+  ) {
+    background: linear-gradient(95deg, #102d4a 0%, #132548 60%, #0d3240 100%) !important;
+    border-bottom: 1.5px solid rgba(56, 189, 248, 0.28) !important;
+  }
+
+  /* Color-Coded Department Overview Cards on PM Progress */
+  #progress-dept-grid .progress-dept-panel:nth-child(4n+1) { border-top: 4px solid #0ea5e9 !important; }
+  #progress-dept-grid .progress-dept-panel:nth-child(4n+2) { border-top: 4px solid #8b5cf6 !important; }
+  #progress-dept-grid .progress-dept-panel:nth-child(4n+3) { border-top: 4px solid #f59e0b !important; }
+  #progress-dept-grid .progress-dept-panel:nth-child(4n+4) { border-top: 4px solid #10b981 !important; }
+
+  #progress-dept-grid .progress-dept-panel:nth-child(4n+1) .progress-dept-icon { background: linear-gradient(135deg, #0ea5e9, #2563eb) !important; color: #fff !important; }
+  #progress-dept-grid .progress-dept-panel:nth-child(4n+2) .progress-dept-icon { background: linear-gradient(135deg, #8b5cf6, #ec4899) !important; color: #fff !important; }
+  #progress-dept-grid .progress-dept-panel:nth-child(4n+3) .progress-dept-icon { background: linear-gradient(135deg, #f59e0b, #ea580c) !important; color: #fff !important; }
+  #progress-dept-grid .progress-dept-panel:nth-child(4n+4) .progress-dept-icon { background: linear-gradient(135deg, #10b981, #0d9488) !important; color: #fff !important; }
+
+  /* Repair Section Vivid Rose Contrast */
+  #pm-progress-page .progress-repair-section {
+    border-top: 4px solid #f43f5e !important;
+  }
+  #pm-progress-page .progress-repair-icon {
+    background: linear-gradient(135deg, #f43f5e, #e11d48) !important;
+    color: #ffffff !important;
+  }
+
+  /* ========================================================================
+     8. FILTER BARS, STATUS BADGES, CALENDAR & TIMELINE HIGH-CONTRAST POLISH
+     ======================================================================== */
+  /* Crisp Elevated Filter Bars */
+  html[data-theme="light"] #app-container :is(.progress-filter-bar, .result-note-filter-bar, .pm-v23-filters, .pm-bulk-due-bar) {
+    background: #ffffff !important;
+    border: 1.5px solid #cbdceb !important;
+    border-radius: 14px !important;
+    padding: 12px 14px !important;
+    box-shadow: 0 6px 18px rgba(15, 42, 68, 0.06) !important;
+  }
+  html[data-theme="dark"] #app-container :is(.progress-filter-bar, .result-note-filter-bar, .pm-v23-filters, .pm-bulk-due-bar) {
+    background: #0c2136 !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.25) !important;
+    border-radius: 14px !important;
+    padding: 12px 14px !important;
+    box-shadow: 0 10px 24px rgba(0, 6, 18, 0.40) !important;
+  }
+
+  /* Vivid Semantic Status Pills (High Contrast in Light & Dark) */
+  html[data-theme="light"] #app-container :is(.badge-done, .status-ontrack, .pm-v23-badge.good) {
+    background: #d1fae5 !important; color: #065f46 !important; border: 1px solid #34d399 !important; font-weight: 800 !important;
+  }
+  html[data-theme="light"] #app-container :is(.badge-partial, .status-soon, .pm-v23-badge.warn) {
+    background: #fef3c7 !important; color: #92400e !important; border: 1px solid #fbbf24 !important; font-weight: 800 !important;
+  }
+  html[data-theme="light"] #app-container :is(.status-duenow) {
+    background: #dbeafe !important; color: #1e40af !important; border: 1px solid #60a5fa !important; font-weight: 800 !important;
+  }
+  html[data-theme="light"] #app-container :is(.status-overdue, .pm-v23-badge.danger) {
+    background: #ffe4e6 !important; color: #9f1239 !important; border: 1px solid #fb7185 !important; font-weight: 800 !important;
+  }
+  html[data-theme="light"] #app-container :is(.badge-zero, .status-unset) {
+    background: #e2e8f0 !important; color: #334155 !important; border: 1px solid #94a3b8 !important; font-weight: 700 !important;
+  }
+
+  html[data-theme="dark"] #app-container :is(.badge-done, .status-ontrack, .pm-v23-badge.good) {
+    background: rgba(16, 185, 129, 0.22) !important; color: #6ee7b7 !important; border: 1px solid rgba(52, 211, 153, 0.55) !important;
+  }
+  html[data-theme="dark"] #app-container :is(.badge-partial, .status-soon, .pm-v23-badge.warn) {
+    background: rgba(245, 158, 11, 0.22) !important; color: #fde68a !important; border: 1px solid rgba(251, 191, 36, 0.55) !important;
+  }
+  html[data-theme="dark"] #app-container :is(.status-duenow) {
+    background: rgba(59, 130, 246, 0.24) !important; color: #93c5fd !important; border: 1px solid rgba(96, 165, 250, 0.55) !important;
+  }
+  html[data-theme="dark"] #app-container :is(.status-overdue, .pm-v23-badge.danger) {
+    background: rgba(244, 63, 94, 0.24) !important; color: #fda4af !important; border: 1px solid rgba(251, 113, 133, 0.58) !important;
+  }
+
+  /* Next Due Schedule Cards — Distinct Semantic Borders & Tints */
+  html[data-theme="light"] #pm-next-due-page .pm-schedule-card.status-overdue { background: linear-gradient(150deg, #ffffff, #ffe4e6) !important; border: 1.5px solid #fb7185 !important; border-top: 4px solid #e11d48 !important; }
+  html[data-theme="light"] #pm-next-due-page .pm-schedule-card.status-duenow  { background: linear-gradient(150deg, #ffffff, #dbeafe) !important; border: 1.5px solid #60a5fa !important; border-top: 4px solid #2563eb !important; }
+  html[data-theme="light"] #pm-next-due-page .pm-schedule-card.status-soon    { background: linear-gradient(150deg, #ffffff, #fef3c7) !important; border: 1.5px solid #fbbf24 !important; border-top: 4px solid #d97706 !important; }
+  html[data-theme="light"] #pm-next-due-page .pm-schedule-card.status-ontrack { background: linear-gradient(150deg, #ffffff, #d1fae5) !important; border: 1.5px solid #34d399 !important; border-top: 4px solid #059669 !important; }
+
+  html[data-theme="dark"] #pm-next-due-page .pm-schedule-card.status-overdue { background: linear-gradient(150deg, #3b1122, #1a1226) !important; border: 1.5px solid rgba(251, 113, 133, 0.55) !important; border-top: 4px solid #f43f5e !important; }
+  html[data-theme="dark"] #pm-next-due-page .pm-schedule-card.status-duenow  { background: linear-gradient(150deg, #102a52, #0d182e) !important; border: 1.5px solid rgba(96, 165, 250, 0.55) !important; border-top: 4px solid #3b82f6 !important; }
+  html[data-theme="dark"] #pm-next-due-page .pm-schedule-card.status-soon    { background: linear-gradient(150deg, #38230c, #1a1626) !important; border: 1.5px solid rgba(251, 191, 36, 0.55) !important; border-top: 4px solid #f59e0b !important; }
+  html[data-theme="dark"] #pm-next-due-page .pm-schedule-card.status-ontrack { background: linear-gradient(150deg, #0b2e29, #0a1b2a) !important; border: 1.5px solid rgba(52, 211, 153, 0.52) !important; border-top: 4px solid #10b981 !important; }
+
+  /* Work Center Calendar Tiles — Crisp High-Contrast Light & Dark */
+  html[data-theme="light"] #pm-v23-page .pm-v23-month {
+    background: #ffffff !important;
+    border: 1.5px solid #cbdceb !important;
+    color: #0f2942 !important;
+    box-shadow: 0 5px 14px rgba(15, 42, 68, 0.06);
+  }
+  html[data-theme="light"] #pm-v23-page .pm-v23-month.past:not(.selected) {
+    background: linear-gradient(150deg, #ffffff, #fff1f2) !important;
+    border-color: #fda4af !important;
+  }
+  html[data-theme="light"] #pm-v23-page .pm-v23-month.current:not(.selected) {
+    background: linear-gradient(150deg, #ffffff, #e0f2fe) !important;
+    border: 2px solid #0ea5e9 !important;
+  }
+  html[data-theme="dark"] #pm-v23-page .pm-v23-month {
+    background: linear-gradient(150deg, #0f2740, #0a1a2c) !important;
+    border: 1.5px solid rgba(99, 102, 241, 0.34) !important;
+  }
+  html[data-theme="dark"] #pm-v23-page .pm-v23-month.past:not(.selected) {
+    background: linear-gradient(150deg, #2d1222, #161426) !important;
+    border-color: rgba(251, 113, 133, 0.45) !important;
+  }
+  html[data-theme="dark"] #pm-v23-page .pm-v23-month.current:not(.selected) {
+    background: linear-gradient(150deg, #0e334d, #0b1d33) !important;
+    border: 2px solid #38bdf8 !important;
+  }
+
+  /* Result Note Cards — Crisp Elevation & Vivid Contrast */
+  html[data-theme="light"] #pm-result-note-page .result-note-card {
+    background: #ffffff !important;
+    border: 1.5px solid #d8ccfa !important;
+    box-shadow: 0 8px 20px rgba(109, 40, 217, 0.07) !important;
+  }
+  html[data-theme="dark"] #pm-result-note-page .result-note-card {
+    background: linear-gradient(155deg, #162242 0%, #0d172c 100%) !important;
+    border: 1.5px solid rgba(167, 139, 250, 0.30) !important;
+  }
+
+  /* Admin Role Badges — Vivid High-Contrast */
+  #pm-users-page .adm-badge.administrator { background: linear-gradient(135deg, #9333ea, #db2777) !important; color: #ffffff !important; }
+  #pm-users-page .adm-badge.admin         { background: linear-gradient(135deg, #0284c7, #0d9488) !important; color: #ffffff !important; }
+  #pm-users-page .adm-badge.view          { background: linear-gradient(135deg, #475569, #334155) !important; color: #f8fafc !important; }
+
+  /* ========================================================================
+     9. 3D CHARTS DECK CONTRAST BOOST (CRISP STAGE FRAMES)
+     ======================================================================== */
+  html[data-theme="light"] .v48-deck {
+    background: linear-gradient(145deg, #ffffff 0%, #eff7ff 55%, #f5f3ff 100%) !important;
+    border: 1.5px solid color-mix(in srgb, var(--v47-accent, #08b7a8) 45%, #cbd5e1) !important;
+    box-shadow: 0 14px 32px rgba(15, 42, 68, 0.10) !important;
+  }
+  html[data-theme="light"] .v48-chart-card {
+    background: #ffffff !important;
+    border: 1.5px solid #d5e5f2 !important;
+    box-shadow: 0 6px 18px rgba(15, 42, 68, 0.06) !important;
+  }
+  html[data-theme="dark"] .v48-deck {
+    background: linear-gradient(145deg, #0a1e34 0%, #0d223f 55%, #0c1730 100%) !important;
+    border: 1.5px solid color-mix(in srgb, var(--v47-accent-2, #38bdf8) 52%, rgba(56, 189, 248, 0.25)) !important;
+  }
+  html[data-theme="dark"] .v48-chart-card {
+    background: #061322 !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.28) !important;
+  }
+
+  /* ========================================================================
+     10. LOGIN SCREEN — VIBRANT CHROMATIC HIGH-CONTRAST POLISH
+     ======================================================================== */
+  html[data-theme="light"] #login-screen:not(.hidden) {
+    background:
+      radial-gradient(ellipse at 12% 14%, rgba(6, 182, 212, 0.22), transparent 42%),
+      radial-gradient(ellipse at 86% 82%, rgba(139, 92, 246, 0.22), transparent 44%),
+      linear-gradient(135deg, #e0f2fe 0%, #eef2ff 52%, #f5f3ff 100%) !important;
+  }
+  html[data-theme="dark"] #login-screen:not(.hidden) {
+    background:
+      radial-gradient(ellipse at 12% 14%, rgba(6, 182, 212, 0.30), transparent 44%),
+      radial-gradient(ellipse at 88% 82%, rgba(168, 85, 247, 0.30), transparent 46%),
+      linear-gradient(135deg, #040f1e 0%, #0c223c 52%, #1b153b 100%) !important;
+  }
+
+  /* Vibrant Chromatic Login Headline */
+  html:not([data-theme="dark"]) #login-screen .login-hero-heading {
+    background: linear-gradient(120deg, #0c4a6e 0%, #0d9488 52%, #6d28d9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+  }
+  html[data-theme="dark"] #login-screen .login-hero-heading {
+    background: linear-gradient(120deg, #ffffff 0%, #67e8f9 52%, #c4b5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+  }
+
+  /* Crisp Elevated Login Form Card */
+  html:not([data-theme="dark"]) #login-screen #login-container {
+    background: #ffffff !important;
+    border: 1.5px solid #bae6fd !important;
+    box-shadow: 0 22px 52px rgba(12, 52, 92, 0.16) !important;
+  }
+  html[data-theme="dark"] #login-screen #login-container {
+    background: linear-gradient(160deg, #0d2238 0%, #091729 100%) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.42) !important;
+    box-shadow: 0 26px 60px rgba(0, 4, 14, 0.65) !important;
+  }
+
+  /* Feature Pills Crisp Contrast in Light Mode */
+  html:not([data-theme="dark"]) #login-screen .login-feature-pill {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: 1.5px solid #cbdceb !important;
+    box-shadow: 0 6px 16px rgba(15, 42, 68, 0.07) !important;
+  }
+}
+
+/* 100% Print / PDF Safe — V50 is strictly screen-only */

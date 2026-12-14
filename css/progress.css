@@ -629,3 +629,9 @@ html[data-theme=dark] .progress-repair-status.clear{color:#6be2b5}
   }
 }
 
+
+.progress-card-action{font:inherit;text-align:inherit;cursor:pointer}
+.progress-card-action span{display:block}
+.progress-no-filter{display:inline-flex;align-items:center;gap:.4rem;cursor:pointer}
+#progress-rows .pm-v23-open{display:block;margin-top:.4rem}
+.progress-detail-head{flex-wrap:wrap}

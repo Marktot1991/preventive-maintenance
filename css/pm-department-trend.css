@@ -1,0 +1,54 @@
+/* V30: a focused, flat line chart; no libraries or animations required. */
+#pm-progress-page .pm-dept-trend{
+  --trend-bg:#10283b;--trend-ink:#f0f7fb;--trend-muted:#b5cbd9;--trend-grid:#355166;
+  --trend-em1:#49dcca;--trend-em2:#70b5ff;--trend-resin:#d2a9fa;--trend-wwt:#ffb55e;
+  margin:0 0 18px;padding:20px 22px 16px;min-width:0;border-radius:14px;
+  background:var(--trend-bg);color:var(--trend-ink);border:1px solid var(--trend-grid);
+  box-shadow:0 5px 16px rgba(5,24,36,.15);font-variant-numeric:tabular-nums;
+}
+html[data-theme="light"] #pm-progress-page .pm-dept-trend{
+  --trend-bg:#fff;--trend-ink:#203e52;--trend-muted:#4d687b;--trend-grid:#d5e1e9;
+  --trend-em1:#087f73;--trend-em2:#216bb7;--trend-resin:#8254b6;--trend-wwt:#a95b0b;
+}
+.pm-dept-trend-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#pm-progress-page .pm-dept-trend-head h2{font-size:20px;line-height:1.4;font-weight:700;margin:0;color:var(--trend-ink)}
+#pm-progress-page .pm-dept-trend-head p{font-size:13px;line-height:1.65;margin:4px 0 0;color:var(--trend-muted)}
+.pm-dept-trend-legend{display:flex;flex-wrap:wrap;gap:9px 20px;align-items:center;margin:15px 0 7px;font-size:13px}
+.pm-dept-trend-legend>span{display:inline-flex;align-items:center;gap:7px;color:var(--trend-ink)}
+.pm-dept-trend-legend strong{font-weight:700;color:var(--trend-series)}
+.pm-dept-trend-legend svg{width:26px;height:16px;fill:var(--trend-series);flex:none}
+.pm-trend-em1{--trend-series:var(--trend-em1)}.pm-trend-em2{--trend-series:var(--trend-em2)}.pm-trend-resin{--trend-series:var(--trend-resin)}.pm-trend-wwt{--trend-series:var(--trend-wwt)}
+.pm-dept-trend-plot{width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+.pm-dept-trend-plot>svg{display:block;width:100%;max-width:1160px;min-width:740px;height:auto;margin:0 auto;font-family:inherit;overflow:visible}
+.pm-trend-grid{stroke:var(--trend-grid);stroke-width:1;vector-effect:non-scaling-stroke}
+.pm-trend-axis{font-size:14px;font-weight:400;fill:var(--trend-muted)}
+.pm-trend-future{opacity:.65}
+.pm-trend-line{stroke:var(--trend-series);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;fill:none;vector-effect:non-scaling-stroke}
+.pm-trend-marker{fill:var(--trend-series)}.pm-trend-hit{fill:transparent;stroke:none;cursor:help}
+.pm-trend-leader{stroke:var(--trend-series);stroke-width:1;fill:none;opacity:.7}
+.pm-trend-end{fill:var(--trend-series);font-size:15px;font-weight:700;paint-order:stroke;stroke:var(--trend-bg);stroke-width:4;stroke-linejoin:round}
+.pm-trend-empty{display:grid;place-items:center;min-height:155px;padding:20px;text-align:center;font-size:14px;color:var(--trend-muted)}
+#pm-progress-page .pm-dept-trend-note{font-size:12px;line-height:1.7;color:var(--trend-muted);margin:2px 0 10px}
+.pm-dept-trend-details{font-size:13px;color:var(--trend-muted)}.pm-dept-trend-details summary{cursor:pointer;width:fit-content;font-weight:500}
+#pmDeptTrendTable{overflow-x:auto;margin-top:10px}
+#pmDeptTrendTable table{width:100%;min-width:600px;border-collapse:collapse;table-layout:auto;background:transparent;font-size:12px;color:var(--trend-ink)}
+#pmDeptTrendTable :is(th,td){padding:8px;text-align:center;border:1px solid var(--trend-grid);background:transparent;color:var(--trend-ink);white-space:nowrap}
+#pmDeptTrendTable th{font-weight:600}#pmDeptTrendTable td small{display:block;font-size:11px;color:var(--trend-muted);margin-top:3px}
+@media(max-width:700px){#pm-progress-page .pm-dept-trend{padding:15px 13px}#pm-progress-page .pm-dept-trend-head h2{font-size:18px}.pm-dept-trend-legend{gap:8px 14px}}
+
+/* V31 — readable percentages for all departments, at every available weekly point. */
+#pm-progress-page .pm-dept-trend-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:16px 0 10px;align-items:stretch}
+#pm-progress-page .pm-trend-summary{min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--trend-grid);border-top:3px solid var(--trend-series);border-radius:10px;background:color-mix(in srgb,var(--trend-series) 6%,var(--trend-bg));color:var(--trend-ink)}
+.pm-trend-summary-name{display:flex;gap:7px;align-items:center;font-size:14px;font-weight:600;line-height:1.4}
+#pm-progress-page .pm-trend-summary-value{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:.15px;color:var(--trend-series)}
+#pm-progress-page .pm-trend-summary-unavailable{font-size:18px;min-height:30px;display:flex;align-items:center}
+.pm-trend-summary-track{height:5px;border-radius:8px;background:var(--trend-grid);overflow:hidden}
+.pm-trend-summary-track i{display:block;height:100%;background:var(--trend-series);border-radius:8px}
+#pm-progress-page .pm-trend-summary small{font-size:12px;line-height:1.5;color:var(--trend-muted)}
+.pm-trend-point-value{fill:var(--trend-series);font-size:13px;font-weight:650;paint-order:stroke;stroke:var(--trend-bg);stroke-width:4;stroke-linejoin:round}
+.pm-trend-point-leader{stroke:var(--trend-series);stroke-width:1;opacity:.65;fill:none}
+@media(max-width:450px){#pm-progress-page .pm-dept-trend-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#pm-progress-page .pm-trend-summary{padding:10px}#pm-progress-page .pm-trend-summary-value{font-size:23px}.pm-trend-summary-name{font-size:13px}}
+
+/* V33: separate summary and all-date trend. */
+#pm-progress-page .pm-trend-all-head{border-top:1px solid var(--trend-grid);padding-top:14px;margin-top:18px;margin-bottom:10px}
+#pm-progress-page .pm-trend-all-head h2{font-size:17px}

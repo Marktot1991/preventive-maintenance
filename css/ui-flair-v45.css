@@ -1,0 +1,1290 @@
+/* ==========================================================================
+   PM Dashboard V45-v2 — High-Contrast Topbar & 60fps Multi-Page Flair
+   - Topbar (.app-topbar) uses dark nav background in BOTH light & dark themes,
+     so topbar pills always use bright high-contrast colors.
+   - Zero fixed backdrop-filter blur and zero idle/scroll repaint overhead.
+   ========================================================================== */
+@media screen {
+  /* ---------- 1. TOPBAR WIDGETS (High-Contrast on Dark Topbar in ALL Themes) ---------- */
+  .v45-topbar-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    flex-shrink: 0;
+    contain: layout style;
+  }
+
+  .v45-cmd-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.13);
+    color: #f4faff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+  .v45-cmd-trigger:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(94, 234, 212, 0.65);
+  }
+  .v45-cmd-trigger i {
+    color: #5eead4;
+  }
+  .v45-cmd-trigger kbd {
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(8, 22, 36, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #d7f3ff;
+  }
+
+  .v45-net-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(16, 185, 129, 0.20);
+    color: #a7f3d0;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    white-space: nowrap;
+  }
+  .v45-net-pill .v45-net-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.26);
+  }
+  .v45-net-pill.is-offline {
+    background: rgba(225, 29, 72, 0.30);
+    color: #fecdd3;
+    border-color: rgba(251, 113, 133, 0.68);
+  }
+  .v45-net-pill.is-offline .v45-net-dot {
+    background: #fb7185;
+    box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.30);
+  }
+
+  .v45-clock-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 92px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    background: rgba(255, 255, 255, 0.13);
+    color: #f4faff;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    contain: layout style;
+    white-space: nowrap;
+  }
+  .v45-clock-pill i {
+    color: #5eead4;
+  }
+
+  /* ---------- 2. GPU-ONLY TOP SCROLL PROGRESS BAR & BACK TO TOP ---------- */
+  #v45ScrollBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    z-index: 1050;
+    pointer-events: none;
+    background: transparent;
+  }
+  #v45ScrollBar > i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, #08b7a8, #3b82f6, #10b981);
+    will-change: transform;
+  }
+
+  #v45BackToTop {
+    position: fixed;
+    right: 22px;
+    bottom: 82px;
+    z-index: 940;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    border: 1px solid rgba(8, 183, 168, 0.38);
+    background: rgba(255, 255, 255, 0.96);
+    color: #0d9488;
+    font-size: 15px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(12, 48, 68, 0.16);
+    transition: transform 0.18s ease, background-color 0.16s ease, color 0.16s ease;
+  }
+  #v45BackToTop.is-visible {
+    display: inline-flex;
+  }
+  #v45BackToTop:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #08b7a8, #0d9488);
+    color: #fff;
+  }
+  html[data-theme="dark"] #v45BackToTop {
+    background: rgba(12, 31, 49, 0.96);
+    border-color: rgba(94, 234, 212, 0.36);
+    color: #5eead4;
+    box-shadow: 0 10px 24px rgba(0, 8, 20, 0.45);
+  }
+
+  /* ---------- 3. TOAST STACK (No backdrop-filter overhead) ---------- */
+  #v45ToastStack {
+    position: fixed;
+    top: 72px;
+    right: 20px;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: min(360px, calc(100vw - 32px));
+    pointer-events: none;
+  }
+  .v45-toast {
+    pointer-events: auto;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 15px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f2942;
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid rgba(15, 42, 64, 0.12);
+    border-left: 4px solid #08b7a8;
+    box-shadow: 0 10px 26px rgba(12, 48, 68, 0.18);
+    opacity: 0;
+    transform: translateX(22px);
+    transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .v45-toast.is-visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .v45-toast.is-success { border-left-color: #16a34a; }
+  .v45-toast.is-success i { color: #16a34a; }
+  .v45-toast.is-error   { border-left-color: #e11d48; }
+  .v45-toast.is-error i { color: #e11d48; }
+  .v45-toast.is-warn    { border-left-color: #d97706; }
+  .v45-toast.is-warn i  { color: #d97706; }
+  .v45-toast.is-info i  { color: #08b7a8; }
+
+  html[data-theme="dark"] .v45-toast {
+    background: rgba(12, 31, 49, 0.98);
+    border-color: rgba(94, 234, 212, 0.26);
+    color: #e6f6ff;
+    box-shadow: 0 12px 30px rgba(0, 8, 20, 0.5);
+  }
+
+  /* ---------- 4. COMMAND PALETTE MODAL (display:none when closed = ZERO idle GPU cost) ---------- */
+  #v45CmdBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: min(12vh, 96px);
+    background: rgba(7, 20, 34, 0.58);
+  }
+  #v45CmdBackdrop.is-open {
+    display: flex;
+  }
+  .v45-cmd-modal {
+    width: min(600px, calc(100vw - 28px));
+    max-height: 74vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid rgba(15, 42, 64, 0.14);
+    box-shadow: 0 24px 56px rgba(6, 24, 42, 0.34);
+    animation: v44FadeUp 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  html[data-theme="dark"] .v45-cmd-modal {
+    background: #0d2033;
+    border-color: rgba(94, 234, 212, 0.28);
+    box-shadow: 0 28px 64px rgba(0, 6, 16, 0.68);
+  }
+  .v45-cmd-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .v45-cmd-head i { color: #08b7a8; font-size: 16px; }
+  #v45CmdInput {
+    flex: 1;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f2942;
+  }
+  html[data-theme="dark"] #v45CmdInput { color: #e6f6ff; }
+  .v45-cmd-esc {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #64748b;
+  }
+  #v45CmdList {
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .v45-cmd-item {
+    width: 100%;
+    text-align: left;
+    border: 0;
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: transparent;
+    color: #0f2942;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background-color 0.12s ease;
+  }
+  .v45-cmd-item i {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 183, 168, 0.14);
+    color: #0d9488;
+    flex-shrink: 0;
+  }
+  .v45-cmd-item .v45-cmd-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+  .v45-cmd-item strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v45-cmd-item small  { font-size: 11px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v45-cmd-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.12);
+    color: #2563eb;
+    flex-shrink: 0;
+  }
+  .v45-cmd-item.is-active,
+  .v45-cmd-item:hover {
+    background: rgba(8, 183, 168, 0.14);
+  }
+  html[data-theme="dark"] .v45-cmd-item { color: #e2f5ff; }
+  html[data-theme="dark"] .v45-cmd-item small { color: #94a3b8; }
+  html[data-theme="dark"] .v45-cmd-item i { background: rgba(94, 234, 212, 0.16); color: #5eead4; }
+  html[data-theme="dark"] .v45-cmd-tag { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+  .v45-cmd-empty {
+    padding: 24px 12px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+  }
+
+  /* ---------- 5. ACTIVE FILTER HIGHLIGHT ---------- */
+  .v45-filter-active {
+    border-color: #08b7a8 !important;
+    box-shadow: 0 0 0 2px rgba(8, 183, 168, 0.22) !important;
+  }
+
+  /* ---------- 6. UPGRADED FORM HUD BUTTONS, COMPLETE GLOW & COPY HINT ---------- */
+  .v44-hud-btn.v45-hud-okall {
+    background: linear-gradient(135deg, #16a34a, #0d9488);
+  }
+  .v44-hud-btn.v45-hud-pdf {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+  }
+  #v44FormHud.v45-hud-complete {
+    border-color: rgba(22, 163, 74, 0.68);
+    box-shadow: 0 10px 26px rgba(16, 185, 129, 0.24), 0 0 0 3px rgba(16, 185, 129, 0.16);
+  }
+  .v45-confetti-dot,
+  #v45LoginCanvas,
+  .v45-login-grid-bg,
+  .v45-login-orbs,
+  #v45SbGlider,
+  #v45SbTooltip,
+  #v45ChartTip,
+  .v45-hero-rail {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 1250;
+    will-change: transform, opacity;
+  }
+
+  #fl-display.v45-copyable {
+    cursor: pointer;
+  }
+  #fl-display.v45-copyable:hover {
+    color: #0d9488;
+    text-decoration: underline dotted;
+  }
+
+  #pm-users-page tbody tr:hover,
+  #pm-logs-page tbody tr:hover {
+    background-color: rgba(8, 183, 168, 0.08) !important;
+  }
+
+
+  /* ---------- 7. LOGIN SCREEN PREMIUM FX (V45-v4: Crisp Light & Dark Theme Visibility) ---------- */
+  @keyframes v45LoginGearSpin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes v45LoginLevitate {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50%      { transform: translateY(-7px) rotate(6deg); }
+  }
+  @keyframes v45LoginLevitateAlt {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50%      { transform: translateY(-6px) rotate(-7deg); }
+  }
+  @keyframes v45LoginRingPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(8, 183, 168, 0.48); }
+    50%      { box-shadow: 0 0 0 11px rgba(8, 183, 168, 0); }
+  }
+  @keyframes v45LoginRailFlow {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+  @keyframes v45LoginBarBreathe {
+    0%, 100% { opacity: 0.90; }
+    50%      { opacity: 1; filter: brightness(1.12); }
+  }
+  @keyframes v45ErrorShake {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-8px); }
+    40%      { transform: translateX(7px); }
+    60%      { transform: translateX(-5px); }
+    80%      { transform: translateX(4px); }
+  }
+  @keyframes v45OrbDriftA {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50%      { transform: translate3d(38px, 24px, 0) scale(1.08); }
+  }
+  @keyframes v45OrbDriftB {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50%      { transform: translate3d(-34px, -26px, 0) scale(1.09); }
+  }
+
+  /* Ambient drifting aura orbs (dedicated DOM layer so legacy ::before/::after display:none cannot hide them) */
+  #login-screen:not(.hidden) .v45-login-orbs {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  #login-screen.hidden .v45-login-orbs {
+    display: none !important;
+  }
+  .v45-login-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .v45-login-orb.orb-a {
+    width: 520px;
+    height: 520px;
+    top: -130px;
+    left: -110px;
+    background: radial-gradient(circle, rgba(8, 183, 168, 0.34) 0%, rgba(14, 165, 233, 0.14) 45%, transparent 72%);
+    animation: v45OrbDriftA 13s ease-in-out infinite;
+  }
+  .v45-login-orb.orb-b {
+    width: 560px;
+    height: 560px;
+    right: -120px;
+    bottom: -140px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.30) 0%, rgba(124, 58, 237, 0.14) 45%, transparent 72%);
+    animation: v45OrbDriftB 15s ease-in-out infinite;
+  }
+  html[data-theme="dark"] .v45-login-orb.orb-a {
+    background: radial-gradient(circle, rgba(20, 212, 195, 0.22) 0%, rgba(14, 165, 233, 0.08) 48%, transparent 72%);
+  }
+  html[data-theme="dark"] .v45-login-orb.orb-b {
+    background: radial-gradient(circle, rgba(79, 124, 255, 0.20) 0%, rgba(139, 92, 246, 0.08) 48%, transparent 72%);
+  }
+
+  /* Fullscreen interactive particle canvas (hidden when logged in) */
+  #v45LoginCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+  }
+  #login-screen.hidden #v45LoginCanvas {
+    display: none !important;
+  }
+
+  /* Engineering blueprint dot-grid layer (boosted contrast in Light Theme) */
+  #login-screen:not(.hidden) .v45-login-grid-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(12, 92, 128, 0.28) 1.4px, transparent 1.4px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 45%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 45%, transparent 100%);
+  }
+  html[data-theme="dark"] #login-screen:not(.hidden) .v45-login-grid-bg {
+    background-image: radial-gradient(rgba(94, 234, 212, 0.14) 1px, transparent 1px);
+    mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 35%, transparent 100%);
+  }
+  #login-screen.hidden .v45-login-grid-bg {
+    display: none !important;
+  }
+
+  /* Clean animated neon top accent rail inside Login Card (clipped cleanly, zero white beam) */
+  #login-screen #login-container {
+    position: relative !important;
+    overflow: hidden !important;
+    transition: border-color 0.26s ease, box-shadow 0.26s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  #login-screen #login-container .v45-card-accent-rail {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #08b7a8, #0ea5e9, #6366f1, #08b7a8);
+    background-size: 200% 100%;
+    animation: v45LoginRailFlow 4s linear infinite;
+    pointer-events: none;
+    z-index: 3;
+  }
+  html:not([data-theme="dark"]) #login-screen #login-container {
+    border: 1px solid rgba(14, 165, 233, 0.26) !important;
+    box-shadow: 0 24px 56px rgba(14, 72, 110, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.85) inset !important;
+  }
+  #login-screen #login-container:focus-within {
+    border-color: rgba(8, 183, 168, 0.72) !important;
+    box-shadow: 0 26px 62px rgba(8, 86, 118, 0.22), 0 0 0 3px rgba(8, 183, 168, 0.18) !important;
+  }
+  html[data-theme="dark"] #login-screen #login-container:focus-within {
+    border-color: rgba(45, 212, 191, 0.48) !important;
+    box-shadow: 0 28px 66px rgba(0, 5, 16, 0.72), 0 0 26px rgba(8, 183, 168, 0.18) !important;
+  }
+  #login-screen #login-container.v45-shake {
+    animation: v45ErrorShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+  }
+
+  /* Input icon glow & scale on focus */
+  #login-screen .login-input-wrap .login-input-icon {
+    transition: color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #login-screen .login-input-wrap:focus-within .login-input-icon {
+    color: #08b7a8 !important;
+    transform: scale(1.16);
+  }
+  html[data-theme="dark"] #login-screen .login-input-wrap:focus-within .login-input-icon {
+    color: #5eead4 !important;
+  }
+
+  /* Secure access pill subtle pulse on typing */
+  #login-screen .login-secure-pill {
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+  }
+  #login-screen .login-secure-pill.v45-typing-pulse {
+    border-color: rgba(8, 183, 168, 0.8) !important;
+    box-shadow: 0 0 14px rgba(8, 183, 168, 0.36);
+  }
+
+  /* Login button smooth animated gradient (NO white sweeping beam!) */
+  #login-screen .btn-login {
+    background: linear-gradient(120deg, #08b7a8 0%, #0ea5e9 50%, #2563eb 100%) !important;
+    background-size: 180% 100% !important;
+    background-position: 0% 50% !important;
+  }
+  #login-screen .btn-login:hover {
+    background-position: 100% 50% !important;
+    box-shadow: 0 14px 28px rgba(14, 165, 233, 0.38) !important;
+  }
+
+  /* Left Showcase Live Animations */
+  #login-screen .login-preview-ring {
+    animation: v45LoginRingPulse 3.0s ease-in-out infinite;
+  }
+  #login-screen .login-preview-ring-inner i {
+    animation: v45LoginGearSpin 14s linear infinite;
+  }
+  #login-screen .login-preview-card:hover .login-preview-ring-inner i {
+    animation-duration: 4s;
+  }
+  #login-screen .login-floating-wrench {
+    animation: v45LoginLevitate 3.8s ease-in-out infinite;
+  }
+  #login-screen .login-floating-bolt {
+    animation: v45LoginLevitateAlt 3.4s ease-in-out 0.6s infinite;
+  }
+  #login-screen .login-bar-fill {
+    animation: v45LoginBarBreathe 3.6s ease-in-out infinite;
+  }
+  #login-screen .login-brand-badge {
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  }
+  #login-screen .login-brand-head:hover .login-brand-badge {
+    transform: rotate(-10deg) scale(1.08);
+    box-shadow: 0 10px 24px rgba(8, 183, 168, 0.35);
+  }
+  #login-screen .login-feature-pill {
+    cursor: default;
+  }
+  #login-screen .login-feature-pill:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 14px 26px rgba(8, 48, 72, 0.16) !important;
+  }
+
+
+  /* ---------- 8. SIDEBAR INTERACTIVE FLAIR & GLIDE EFFECTS (V45-v5, 60fps Safe) ---------- */
+  @keyframes v45SbReveal {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes v45SbRailShift {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  /* Crisp glowing edge & subtle ambient sheen on sidebar */
+  #app-container #sidebar {
+    border-right: 1px solid rgba(94, 234, 212, 0.16) !important;
+    box-shadow: 4px 0 24px rgba(4, 18, 32, 0.24) !important;
+  }
+  #app-container #sidebar:hover {
+    border-right-color: rgba(94, 234, 212, 0.30) !important;
+  }
+
+  /* Brand Header: glowing badge, gradient title, animated bottom neon rail & rotating toggle */
+  #sidebar .sidebar-brand {
+    position: relative;
+    overflow: hidden;
+  }
+  #sidebar .sidebar-brand .v45-sb-brand-rail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, #14d4c3 30%, #38bdf8 65%, transparent 100%);
+    background-size: 200% 100%;
+    animation: v45SbRailShift 5s linear infinite;
+    pointer-events: none;
+  }
+  #sidebar .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(20, 212, 195, 0.24), rgba(56, 189, 248, 0.18));
+    border: 1px solid rgba(94, 234, 212, 0.34);
+    color: #5eead4 !important;
+    box-shadow: 0 4px 12px rgba(8, 183, 168, 0.22);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease !important;
+  }
+  #sidebar .sidebar-brand:hover .brand-mark {
+    transform: rotate(-12deg) scale(1.08);
+    box-shadow: 0 6px 18px rgba(20, 212, 195, 0.42);
+  }
+  #sidebar .brand-title {
+    background: linear-gradient(95deg, #ffffff 0%, #99f6e4 65%, #7dd3fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.02em;
+  }
+  #sidebar .sidebar-collapse {
+    border-radius: 9px !important;
+    border: 1px solid rgba(148, 226, 240, 0.24) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+  }
+  #sidebar .sidebar-collapse:hover {
+    background: rgba(20, 212, 195, 0.24) !important;
+    border-color: rgba(94, 234, 212, 0.58) !important;
+    box-shadow: 0 0 12px rgba(20, 212, 195, 0.28);
+  }
+  #sidebar .sidebar-collapse i {
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.sidebar-collapsed #sidebar .sidebar-collapse i {
+    transform: rotate(180deg);
+  }
+  body.sidebar-collapsed #sidebar .brand-mark {
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 7px !important;
+    box-shadow: none !important;
+  }
+
+  /* Sleek thin cyan-tinted scrollbar inside .sidebar-scroll */
+  #sidebar .sidebar-scroll {
+    position: relative;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(94, 234, 212, 0.34) transparent;
+  }
+  #sidebar .sidebar-scroll::-webkit-scrollbar {
+    width: 5px;
+  }
+  #sidebar .sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  #sidebar .sidebar-scroll::-webkit-scrollbar-thumb {
+    background: rgba(94, 234, 212, 0.26);
+    border-radius: 999px;
+  }
+  #sidebar .sidebar-scroll:hover::-webkit-scrollbar-thumb {
+    background: rgba(94, 234, 212, 0.50);
+  }
+
+  /* Quick Find focus glow */
+  #sidebar #pmQuickFindBox .pm-quick-find-label i {
+    transition: color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #sidebar #pmQuickFindBox:focus-within .pm-quick-find-label i {
+    color: #5eead4 !important;
+    transform: scale(1.18) rotate(-8deg);
+  }
+  #sidebar #pmQuickFindInput:focus {
+    box-shadow: 0 0 0 3px rgba(20, 212, 195, 0.26) !important;
+  }
+  #sidebar #pmQuickFindResults:not([hidden]) {
+    animation: v45SbReveal 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Floating GPU Spring Hover Glider inside .sidebar-scroll (rAF spring, zero double-hover) */
+  #v45SbGlider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-radius: 9px;
+    background: linear-gradient(95deg, rgba(20, 212, 195, 0.24) 0%, rgba(56, 189, 248, 0.16) 100%);
+    border: 1px solid rgba(94, 234, 212, 0.42);
+    box-shadow: 0 4px 16px rgba(8, 183, 168, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 0.16s ease;
+    will-change: transform, opacity;
+    contain: layout style;
+  }
+  #v45SbGlider.is-visible {
+    opacity: 1;
+  }
+  body.pm-order-mode #v45SbGlider,
+  body.sidebar-collapsed #v45SbGlider {
+    opacity: 0 !important;
+    display: none !important;
+  }
+  #sidebar .sidebar-menu {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* When fluid glider is active, suppress redundant instant hover boxes so only ONE liquid glider renders */
+  body:not(.sidebar-collapsed):not(.pm-order-mode) #sidebar.v45-glider-ready .pm-side-form-option:not(.active):hover,
+  body:not(.sidebar-collapsed):not(.pm-order-mode) #sidebar.v45-glider-ready .result-note-side-form-option:not(.active):hover,
+  body:not(.sidebar-collapsed):not(.pm-order-mode) #sidebar.v45-glider-ready .result-note-side-group-toggle:not([aria-expanded="true"]):hover,
+  body:not(.sidebar-collapsed):not(.pm-order-mode) #sidebar.v45-glider-ready .sidebar-link:not(.active):not(.sidebar-action-danger):not(.logout-link):hover {
+    background: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  body:not(.sidebar-collapsed):not(.pm-order-mode) #sidebar.v45-glider-ready .pm-dept-toggle:not([aria-expanded="true"]):hover {
+    background: rgba(93, 160, 196, 0.10) !important;
+    border-color: transparent !important;
+  }
+
+  /* Department Accordion Buttons: tactile icon pop & glowing active border */
+  #sidebar .pm-dept-toggle {
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.2s ease !important;
+  }
+  #sidebar .pm-dept-toggle i:first-child {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+  }
+  #sidebar .pm-dept-toggle:hover i:first-child,
+  #sidebar .pm-dept-toggle[aria-expanded="true"] i:first-child {
+    transform: scale(1.14);
+    color: #5eead4 !important;
+  }
+  #sidebar .pm-dept-toggle .pm-dept-label {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #sidebar .pm-dept-toggle:hover .pm-dept-label {
+    transform: translateX(3px);
+  }
+  #sidebar .pm-dept-toggle[aria-expanded="true"] {
+    box-shadow: 0 6px 16px rgba(6, 26, 44, 0.24), inset 0 1px 0 rgba(159, 240, 240, 0.22);
+  }
+  #sidebar .pm-dept-toggle.has-active-form {
+    border-color: rgba(94, 234, 212, 0.48) !important;
+    box-shadow: 0 0 14px rgba(20, 212, 195, 0.18);
+  }
+
+  /* Smooth Accordion Reveal & Glowing Connector Tree Lines */
+  #sidebar .pm-dept-body:not([hidden]),
+  #sidebar .pm-side-form-panel:not([hidden]),
+  #sidebar .result-note-side-list:not([hidden]),
+  #sidebar .result-note-form-submenu:not([hidden]),
+  #sidebar .result-note-side-form-buttons:not([hidden]),
+  #sidebar #pmHiddenSidebarPanel:not([hidden]) {
+    animation: v45SbReveal 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #sidebar .pm-dept-body {
+    border-left: 1.5px solid rgba(94, 234, 212, 0.36) !important;
+  }
+  #sidebar .pm-dept-body .pm-side-form-panel {
+    border-left: 2px solid rgba(45, 212, 191, 0.78) !important;
+    box-shadow: -3px 0 10px -4px rgba(45, 212, 191, 0.35);
+  }
+
+  /* Form Options inside Expanded Groups: keep button box stationary (zero measurement jitter), nudge text only */
+  #sidebar .pm-side-form-option,
+  #sidebar .result-note-side-form-option {
+    transform: none !important;
+    transition: color 0.15s ease !important;
+  }
+  #sidebar .pm-side-form-option .pm-side-form-code,
+  #sidebar .pm-side-form-option .pm-side-form-description,
+  #sidebar .result-note-side-form-option .result-note-side-form-code,
+  #sidebar .result-note-side-form-option .result-note-side-form-desc {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease;
+  }
+  #sidebar .pm-side-form-option:hover .pm-side-form-code,
+  #sidebar .pm-side-form-option:hover .pm-side-form-description,
+  #sidebar .result-note-side-form-option:hover .result-note-side-form-code,
+  #sidebar .result-note-side-form-option:hover .result-note-side-form-desc {
+    transform: translateX(3px);
+  }
+  #sidebar .pm-side-form-option:hover .pm-side-form-code,
+  #sidebar .result-note-side-form-option:hover .result-note-side-form-code {
+    color: #ffffff;
+  }
+  #sidebar .pm-side-form-option.active {
+    box-shadow: inset 3px 0 0 #5eead4, 0 4px 14px rgba(8, 183, 168, 0.24) !important;
+  }
+
+  /* Main Navigation Pill Links (non-collapsed) */
+  body:not(.sidebar-collapsed) #sidebar .sidebar-menu > .sidebar-link {
+    width: calc(100% - 12px);
+    margin: 2px 6px;
+    border-radius: 10px;
+    padding: 0 12px;
+    min-height: 43px;
+    transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.2s ease !important;
+  }
+  #sidebar .sidebar-link i:first-child {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+  }
+  #sidebar .sidebar-link:hover i:first-child {
+    transform: scale(1.16);
+    color: #5eead4 !important;
+  }
+  #sidebar .sidebar-link .menu-label {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body:not(.sidebar-collapsed) #sidebar .sidebar-link:hover .menu-label {
+    transform: translateX(3px);
+  }
+
+  /* Active Page Pill Glow */
+  #sidebar .sidebar-link.page-nav.active,
+  #sidebar .sidebar-link.active {
+    background: linear-gradient(105deg, rgba(13, 178, 166, 0.42) 0%, rgba(37, 99, 235, 0.30) 100%) !important;
+    border: 1px solid rgba(94, 234, 212, 0.44);
+    box-shadow: 0 6px 16px rgba(6, 28, 46, 0.26), inset 3px 0 0 #5eead4;
+    color: #ffffff !important;
+  }
+  #sidebar .sidebar-link.page-nav.active i:first-child,
+  #sidebar .sidebar-link.active i:first-child {
+    color: #5eead4 !important;
+  }
+  #sidebar .sidebar-link.active::before {
+    display: none !important;
+  }
+
+  /* Special Micro-FX on Theme Toggle, Danger & Logout Links */
+  #sidebar .sidebar-link.theme-toggle:hover i:first-child {
+    transform: scale(1.2) rotate(-22deg);
+    color: #fde047 !important;
+  }
+  #sidebar .sidebar-link.sidebar-action-danger:hover,
+  #sidebar .sidebar-link.logout-link:hover {
+    background: rgba(239, 68, 68, 0.20) !important;
+    color: #fecdd3 !important;
+    box-shadow: inset 3px 0 0 #fb7185;
+  }
+  #sidebar .sidebar-link.sidebar-action-danger:hover i:first-child {
+    color: #fda4af !important;
+    transform: scale(1.16) rotate(-8deg);
+  }
+  #sidebar .sidebar-link.logout-link:hover i:first-child {
+    color: #fda4af !important;
+    transform: translateX(4px) scale(1.12);
+  }
+
+  /* Footer User Card Polish */
+  #sidebar .sidebar-footer {
+    background: linear-gradient(180deg, rgba(6, 20, 34, 0.14) 0%, rgba(4, 15, 26, 0.34) 100%);
+    border-top: 1px solid rgba(94, 234, 212, 0.18) !important;
+  }
+  body:not(.sidebar-collapsed) #sidebar #currentUserDisplay {
+    margin: 2px 4px 8px !important;
+    padding: 8px 10px !important;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(148, 226, 240, 0.16);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  body:not(.sidebar-collapsed) #sidebar #currentUserDisplay:hover {
+    background: rgba(20, 212, 195, 0.11);
+    border-color: rgba(94, 234, 212, 0.34);
+  }
+  body:not(.sidebar-collapsed) #sidebar .logout-link {
+    width: calc(100% - 8px);
+    margin: 0 4px;
+    border-radius: 10px;
+    min-height: 40px;
+    padding: 0 12px;
+  }
+
+  /* Collapsed Sidebar Floating Glass Tooltip (Desktop Collapsed Mode) */
+  #v45SbTooltip,
+  #v45ChartTip,
+  .v45-hero-rail {
+    position: fixed;
+    left: 76px;
+    top: 0;
+    z-index: 1250;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: #0d2236;
+    color: #f0faff;
+    border: 1px solid rgba(94, 234, 212, 0.42);
+    box-shadow: 0 10px 26px rgba(2, 12, 24, 0.42);
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-6px, -50%, 0);
+    transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    display: none;
+  }
+  #v45SbTooltip::before {
+    content: "";
+    position: absolute;
+    left: -5px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    background: #0d2236;
+    border-left: 1px solid rgba(94, 234, 212, 0.42);
+    border-bottom: 1px solid rgba(94, 234, 212, 0.42);
+    transform: rotate(45deg);
+  }
+  body.sidebar-collapsed #v45SbTooltip.is-visible {
+    display: block;
+    opacity: 1;
+    transform: translate3d(0, -50%, 0);
+  }
+
+
+  /* ---------- 9. PM PROGRESS DASHBOARD VISUAL FLAIR (V45-v7, 60fps Light & Dark Safe) ---------- */
+  @keyframes v45ProgCardIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes v45DonutPop {
+    from { opacity: 0; transform: scale(0.88) rotate(-14deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  @keyframes v45LiveBlink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.42; transform: scale(0.78); }
+  }
+
+  /* 9A. Hero Banner: Animated Top Neon Rail + Architectural Corner Grid + Live Pulse Dot */
+  #pm-progress-page .progress-dashboard-hero {
+    position: relative;
+    overflow: hidden;
+  }
+  #pm-progress-page .progress-dashboard-hero .v45-hero-rail {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+    background: linear-gradient(90deg, #08b7a8, #38bdf8, #818cf8, #10b981, #08b7a8);
+    background-size: 220% 100%;
+    animation: v45SbRailShift 5.5s linear infinite;
+    pointer-events: none;
+    z-index: 2;
+  }
+  #pm-progress-page .progress-dashboard-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image: radial-gradient(rgba(94, 234, 212, 0.16) 1.2px, transparent 1.2px);
+    background-size: 20px 20px;
+    mask-image: linear-gradient(120deg, transparent 42%, #000 100%);
+    -webkit-mask-image: linear-gradient(120deg, transparent 42%, #000 100%);
+  }
+  html[data-theme="light"] #pm-progress-page .progress-dashboard-hero::before {
+    background-image: radial-gradient(rgba(8, 145, 178, 0.22) 1.2px, transparent 1.2px);
+  }
+  #pm-progress-page .progress-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  }
+  #pm-progress-page .progress-hero-badge:hover {
+    transform: translateY(-2px);
+  }
+  #pm-progress-page .progress-hero-badge .v45-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    flex: 0 0 8px;
+    animation: v45LiveBlink 2.2s ease-in-out infinite;
+  }
+
+  /* 9B. Filter Bar & Refresh Button Micro-FX */
+  #pm-progress-page .progress-refresh-btn {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.18s ease !important;
+  }
+  #pm-progress-page .progress-refresh-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(8, 183, 168, 0.28);
+    filter: brightness(1.05);
+  }
+  #pm-progress-page .progress-refresh-btn i {
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #pm-progress-page .progress-refresh-btn:hover i:not(.fa-spin) {
+    transform: rotate(180deg);
+  }
+
+  /* 9C. 4 KPI Summary Cards: Color-Coded Top Stripes, Smooth Entrance & Action Cue */
+  #pm-progress-page #progress-summary .progress-card {
+    position: relative;
+    overflow: hidden;
+    animation: v45ProgCardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease !important;
+  }
+  #pm-progress-page #progress-summary .progress-card:nth-child(1) { animation-delay: 0ms;   --v45-kpi-accent: linear-gradient(90deg, #08b7a8, #10b981); --v45-kpi-ring: rgba(8, 183, 168, 0.42); }
+  #pm-progress-page #progress-summary .progress-card:nth-child(2) { animation-delay: 45ms;  --v45-kpi-accent: linear-gradient(90deg, #0ea5e9, #3b82f6); --v45-kpi-ring: rgba(59, 130, 246, 0.42); }
+  #pm-progress-page #progress-summary .progress-card:nth-child(3) { animation-delay: 90ms;  --v45-kpi-accent: linear-gradient(90deg, #f43f5e, #fb923c); --v45-kpi-ring: rgba(244, 63, 94, 0.42); }
+  #pm-progress-page #progress-summary .progress-card:nth-child(4) { animation-delay: 135ms; --v45-kpi-accent: linear-gradient(90deg, #10b981, #22c55e); --v45-kpi-ring: rgba(16, 185, 129, 0.42); }
+
+  #pm-progress-page #progress-summary .progress-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+    background: var(--v45-kpi-accent, linear-gradient(90deg, #08b7a8, #3b82f6));
+    transform-origin: left center;
+    opacity: 0.88;
+    transition: height 0.2s ease, opacity 0.2s ease;
+  }
+  #pm-progress-page #progress-summary .progress-card:hover {
+    transform: translateY(-4px) !important;
+    border-color: var(--v45-kpi-ring, rgba(8, 183, 168, 0.48)) !important;
+    box-shadow: 0 12px 26px rgba(10, 42, 66, 0.16) !important;
+  }
+  html[data-theme="dark"] #pm-progress-page #progress-summary .progress-card:hover {
+    box-shadow: 0 14px 30px rgba(0, 8, 22, 0.42) !important;
+  }
+  #pm-progress-page #progress-summary .progress-card:hover::before {
+    height: 4.5px;
+    opacity: 1;
+  }
+  #pm-progress-page #progress-summary .progress-card-action .progress-card-sub {
+    display: inline-block;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+  }
+  #pm-progress-page #progress-summary .progress-card-action:hover .progress-card-sub {
+    transform: translateX(4px);
+    color: #08b7a8 !important;
+  }
+  html[data-theme="dark"] #pm-progress-page #progress-summary .progress-card-action:hover .progress-card-sub {
+    color: #5eead4 !important;
+  }
+
+  /* 9D. Department Trend & Visual Chart Panels: Crisp Interactive SVG Hover */
+  #pm-progress-page .pm-dept-trend,
+  #pm-progress-page .pm-visual-chart-panel {
+    position: relative;
+    transition: border-color 0.2s ease !important;
+  }
+  #pm-progress-page .pm-dept-trend:hover,
+  #pm-progress-page .pm-visual-chart-panel:hover {
+    border-color: rgba(8, 183, 168, 0.44) !important;
+  }
+
+  /* Interactive 3D Bar Columns (hover-only GPU lift & brightness, zero idle cost) */
+  #pm-progress-page .pm-3d-column,
+  #pm-progress-page .pm-percent-column {
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease !important;
+  }
+  #pm-progress-page .pm-3d-column:hover,
+  #pm-progress-page .pm-percent-column:hover {
+    transform: translateY(-4px);
+    filter: brightness(1.13) !important;
+  }
+  #pm-progress-page .pm-percent-average {
+    cursor: pointer;
+    transition: stroke-width 0.16s ease;
+  }
+  #pm-progress-page .pm-percent-average:hover {
+    stroke-width: 5;
+  }
+
+  /* Interactive Donut Chart & Legend Rows */
+  #pm-progress-page .pm-visual-donut {
+    animation: v45DonutPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  #pm-progress-page .pm-visual-donut:hover {
+    transform: scale(1.045);
+  }
+  #pm-progress-page .pm-donut-legend-item {
+    border-radius: 9px;
+    padding: 4px 8px;
+    margin: -4px -8px;
+    transition: background-color 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #pm-progress-page .pm-donut-legend-item:hover {
+    background-color: rgba(8, 183, 168, 0.10);
+    transform: translateX(3px);
+  }
+  #pm-progress-page .pm-donut-legend-dot {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #pm-progress-page .pm-donut-legend-item:hover .pm-donut-legend-dot {
+    transform: scale(1.3);
+  }
+
+  /* Department Trend Summary Pills */
+  #pm-progress-page .pm-trend-summary {
+    border-radius: 10px;
+    transition: background-color 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #pm-progress-page .pm-trend-summary:hover {
+    background-color: rgba(8, 183, 168, 0.08);
+    transform: translateX(3px);
+  }
+  #pm-progress-page .pm-dept-trend-details summary {
+    cursor: pointer;
+    transition: color 0.16s ease;
+  }
+  #pm-progress-page .pm-dept-trend-details summary:hover {
+    color: #08b7a8;
+  }
+  html[data-theme="dark"] #pm-progress-page .pm-dept-trend-details summary:hover {
+    color: #5eead4;
+  }
+
+  /* 9E. Department Overview & Repair Panels: Crisp Ring & Row Micro-Interactions */
+  #pm-progress-page .progress-dept-panel,
+  #pm-progress-page .progress-repair-panel {
+    position: relative;
+    transition: border-color 0.2s ease !important;
+  }
+  #pm-progress-page .progress-dept-panel:hover {
+    border-color: rgba(8, 183, 168, 0.45) !important;
+  }
+  #pm-progress-page .progress-dept-icon {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #pm-progress-page .progress-dept-panel:hover .progress-dept-icon {
+    transform: rotate(-8deg) scale(1.08);
+  }
+  #pm-progress-page .progress-ring,
+  #pm-progress-page .progress-repair-total-donut {
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  #pm-progress-page .progress-ring:hover,
+  #pm-progress-page .progress-repair-total-donut:hover {
+    transform: scale(1.05);
+  }
+  #pm-progress-page .progress-mini-stat {
+    transition: border-color 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  #pm-progress-page .progress-mini-stat:hover {
+    border-color: rgba(8, 183, 168, 0.42) !important;
+    transform: translateY(-2px);
+  }
+  #pm-progress-page .progress-group-row {
+    border-radius: 8px;
+    padding: 3px 6px;
+    margin: -3px -6px;
+    transition: background-color 0.15s ease;
+  }
+  #pm-progress-page .progress-group-row:hover {
+    background-color: rgba(8, 183, 168, 0.08);
+  }
+  #pm-progress-page .progress-group-row:hover .progress-group-fill {
+    filter: brightness(1.12);
+  }
+
+  /* Repair Section Polish */
+  #pm-progress-page .progress-repair-icon {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #pm-progress-page .progress-repair-header:hover .progress-repair-icon {
+    transform: rotate(-14deg) scale(1.08);
+  }
+  #pm-progress-page .progress-repair-panel:hover {
+    border-color: rgba(244, 63, 94, 0.38) !important;
+  }
+  #pm-progress-page .progress-repair-row.has-repair:hover {
+    background-color: rgba(244, 63, 94, 0.08) !important;
+    border-left-color: #f43f5e !important;
+  }
+  #pm-progress-page .progress-repair-row:not(.has-repair):hover {
+    background-color: rgba(16, 185, 129, 0.07) !important;
+    border-left-color: #10b981 !important;
+  }
+
+  /* 9F. Detail Form Rows: State-Tinted Fast Hover (zero layout reflow / keeps 60fps scroll) */
+  #pm-progress-page #progress-rows .progress-row.row-done:hover {
+    background-color: rgba(22, 163, 74, 0.09) !important;
+    border-left-color: #16a34a !important;
+  }
+  #pm-progress-page #progress-rows .progress-row.row-partial:hover {
+    background-color: rgba(8, 183, 168, 0.09) !important;
+    border-left-color: #08b7a8 !important;
+  }
+  #pm-progress-page #progress-rows .progress-row.row-zero:hover {
+    background-color: rgba(100, 116, 139, 0.09) !important;
+    border-left-color: #64748b !important;
+  }
+  #pm-progress-page #progress-rows .progress-row .pm-v23-open {
+    transition: transform 0.16s ease, color 0.16s ease;
+  }
+  #pm-progress-page #progress-rows .progress-row:hover .pm-v23-open {
+    transform: translateX(2px);
+  }
+
+  /* 9G. Floating Instant SVG Chart Tooltip (#v45ChartTip) */
+  #v45ChartTip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1260;
+    display: none;
+    pointer-events: none;
+    padding: 8px 12px;
+    border-radius: 11px;
+    background: rgba(11, 28, 44, 0.96);
+    color: #f1faff;
+    border: 1px solid rgba(94, 234, 212, 0.45);
+    box-shadow: 0 12px 28px rgba(4, 16, 28, 0.36);
+    font-size: 12px;
+    line-height: 1.4;
+    max-width: 240px;
+    will-change: transform;
+  }
+  #v45ChartTip.is-visible {
+    display: block;
+  }
+  #v45ChartTip .v45-ct-title {
+    font-weight: 800;
+    color: #5eead4;
+    font-size: 12px;
+    margin-bottom: 2px;
+  }
+  #v45ChartTip .v45-ct-val {
+    font-weight: 700;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 760px) {
+    .v45-clock-pill,
+    .v45-cmd-trigger span,
+    .v45-cmd-trigger kbd { display: none; }
+    #v44FormHud { flex-wrap: wrap; max-width: calc(100vw - 24px); right: 12px; bottom: 12px; }
+    #v45BackToTop { right: 12px; bottom: 92px; }
+  }
+}
+
+@media print {
+  .v45-topbar-tools,
+  #v45ScrollBar,
+  #v45BackToTop,
+  #v45ToastStack,
+  #v45CmdBackdrop,
+  .v45-confetti-dot,
+  #v45LoginCanvas,
+  .v45-login-grid-bg,
+  .v45-login-orbs,
+  #v45SbGlider,
+  #v45SbTooltip,
+  #v45ChartTip,
+  .v45-hero-rail {
+    display: none !important;
+  }
+}

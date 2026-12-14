@@ -1,0 +1,515 @@
+/* ==========================================================================
+   PM Dashboard V48 — 3D Glowing Charts Engine Across ALL Pages
+   Screen-only (@media screen), Light & Dark Theme Crisp, 60fps, Print Safe.
+   ========================================================================== */
+@media screen {
+  /* ---------- 1. DECK SHELL & CARDS ---------- */
+  .v48-deck {
+    margin: 14px 0 18px;
+    border-radius: 18px;
+    border: 1px solid color-mix(in srgb, var(--v47-accent, #08b7a8) 32%, rgba(148, 163, 184, 0.25));
+    background:
+      radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--v47-accent, #08b7a8) 14%, transparent), transparent 42%),
+      radial-gradient(circle at 90% 100%, color-mix(in srgb, var(--v47-accent-2, #38bdf8) 12%, transparent), transparent 45%),
+      linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(240, 248, 252, 0.95));
+    box-shadow:
+      0 12px 30px rgba(15, 42, 68, 0.09),
+      0 0 0 1px rgba(255, 255, 255, 0.75) inset;
+    overflow: hidden;
+    position: relative;
+    contain: layout style;
+  }
+  html[data-theme="dark"] .v48-deck {
+    background:
+      radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--v47-accent, #08b7a8) 20%, transparent), transparent 45%),
+      radial-gradient(circle at 92% 100%, color-mix(in srgb, var(--v47-accent-3, #818cf8) 16%, transparent), transparent 48%),
+      linear-gradient(145deg, #0b1c2e 0%, #0e243a 55%, #091727 100%);
+    border-color: color-mix(in srgb, var(--v47-accent-2, #38bdf8) 38%, rgba(56, 189, 248, 0.18));
+    box-shadow:
+      0 16px 38px rgba(2, 10, 22, 0.55),
+      0 0 26px color-mix(in srgb, var(--v47-accent, #08b7a8) 14%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* Compact strip variant for PM Form page */
+  .v48-deck.v48-deck-form {
+    margin: 0 0 14px;
+    border-radius: 15px;
+  }
+
+  /* Animated Neon Top Rail */
+  .v48-deck::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--v47-accent, #08b7a8), var(--v47-accent-2, #38bdf8), var(--v47-accent-3, #818cf8), var(--v47-accent, #08b7a8));
+    background-size: 100% 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .v48-deck-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 16px 9px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  }
+  html[data-theme="dark"] .v48-deck-head {
+    border-bottom-color: rgba(148, 163, 184, 0.14);
+  }
+  .v48-deck-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .v48-deck-badge {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--v47-accent, #08b7a8), var(--v47-accent-2, #38bdf8));
+    color: #ffffff;
+    font-size: 14px;
+    box-shadow: 0 6px 16px var(--v47-glow, rgba(8, 183, 168, 0.35));
+    flex-shrink: 0;
+  }
+  .v48-deck-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f2942;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  html[data-theme="dark"] .v48-deck-title {
+    color: #eef9ff;
+    text-shadow: 0 0 18px color-mix(in srgb, var(--v47-accent-2, #38bdf8) 38%, transparent);
+  }
+  .v48-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    background: color-mix(in srgb, var(--v47-accent, #08b7a8) 14%, transparent);
+    color: var(--v47-accent, #08b7a8);
+    border: 1px solid color-mix(in srgb, var(--v47-accent, #08b7a8) 38%, transparent);
+  }
+  html[data-theme="dark"] .v48-live-pill {
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.42);
+  }
+  .v48-live-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+    animation: v48PulseDot 2s ease-in-out infinite;
+  }
+  .v48-deck-sub {
+    font-size: 11.5px;
+    color: #546e82;
+    margin-top: 1px;
+  }
+  html[data-theme="dark"] .v48-deck-sub {
+    color: #93b4cc;
+  }
+
+  .v48-deck-toggle {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    background: rgba(148, 163, 184, 0.12);
+    color: #334155;
+    font-family: inherit; font-size: 11.5px; font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    flex-shrink: 0;
+  }
+  .v48-deck-toggle:hover {
+    border-color: var(--v47-accent, #08b7a8);
+    color: var(--v47-accent, #08b7a8);
+    transform: translateY(-1px);
+  }
+  html[data-theme="dark"] .v48-deck-toggle {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(148, 163, 184, 0.25);
+    color: #cbd5e1;
+  }
+  html[data-theme="dark"] .v48-deck-toggle:hover {
+    color: #7dd3fc;
+    border-color: rgba(56, 189, 248, 0.55);
+  }
+  .v48-deck.is-collapsed .v48-deck-grid {
+    display: none !important;
+  }
+  .v48-deck.is-collapsed .v48-deck-head {
+    border-bottom-color: transparent;
+  }
+
+  /* 2-Column 3D Chart Grid */
+  .v48-deck-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px 16px 16px;
+  }
+  .v48-deck-form .v48-deck-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+    padding: 10px 14px 12px;
+    gap: 12px;
+  }
+  @media (max-width: 920px) {
+    .v48-deck-grid,
+    .v48-deck-form .v48-deck-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Individual 3D Chart Stage Card */
+  .v48-chart-card {
+    border-radius: 14px;
+    padding: 12px 14px 10px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    box-shadow: 0 6px 18px rgba(15, 42, 64, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    position: relative;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .v48-chart-card:hover {
+    border-color: color-mix(in srgb, var(--v47-accent, #08b7a8) 52%, transparent);
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--v47-accent, #08b7a8) 14%, rgba(15, 42, 64, 0.08));
+  }
+  html[data-theme="dark"] .v48-chart-card {
+    background:
+      radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--v47-accent, #08b7a8) 12%, transparent), transparent 65%),
+      rgba(9, 24, 40, 0.88);
+    border-color: rgba(56, 189, 248, 0.20);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 26px rgba(0, 8, 18, 0.45);
+  }
+  html[data-theme="dark"] .v48-chart-card:hover {
+    border-color: color-mix(in srgb, var(--v47-accent-2, #38bdf8) 58%, transparent);
+    box-shadow:
+      0 14px 30px rgba(0, 8, 18, 0.56),
+      0 0 22px color-mix(in srgb, var(--v47-accent-2, #38bdf8) 18%, transparent);
+  }
+
+  .v48-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .v48-card-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #163750;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .v48-card-title i {
+    color: var(--v47-accent, #08b7a8);
+  }
+  html[data-theme="dark"] .v48-card-title {
+    color: #e6f6ff;
+  }
+  html[data-theme="dark"] .v48-card-title i {
+    color: var(--v47-accent-2, #38bdf8);
+    filter: drop-shadow(0 0 6px var(--v47-glow, rgba(56, 189, 248, 0.5)));
+  }
+  .v48-card-meta {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
+  }
+  html[data-theme="dark"] .v48-card-meta {
+    color: #93b4cc;
+  }
+
+  /* ---------- 2. 3D SVG GLOWING INTERACTIVE ELEMENTS ---------- */
+  .v48-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .v48-grid-line {
+    stroke: rgba(100, 116, 139, 0.22);
+    stroke-dasharray: 3 4;
+  }
+  html[data-theme="dark"] .v48-grid-line {
+    stroke: rgba(56, 189, 248, 0.16);
+  }
+  .v48-axis-label {
+    fill: #475569;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  html[data-theme="dark"] .v48-axis-label {
+    fill: #9ec0d8;
+  }
+  .v48-val-label {
+    fill: #0f2942;
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  html[data-theme="dark"] .v48-val-label {
+    fill: #f0faff;
+  }
+
+  /* 3D Isometric Column Hover & Entry */
+  .v48-bar-group {
+    cursor: pointer;
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+    animation: v48BarRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .v48-bar-group:hover {
+      transform: translateY(-4px);
+      filter: brightness(1.14);
+    }
+  }
+
+  /* 3D Donut Layout */
+  .v48-donut-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex: 1;
+    min-height: 158px;
+  }
+  @media (max-width: 520px) {
+    .v48-donut-wrap { flex-direction: column; }
+  }
+  .v48-donut-svg {
+    width: 162px;
+    height: 162px;
+    flex-shrink: 0;
+    display: block;
+    overflow: visible;
+  }
+  .v48-donut-arc {
+    cursor: pointer;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity 0.18s ease, filter 0.22s ease;
+  }
+  .v48-donut-arc:hover {
+    filter: brightness(1.20) drop-shadow(0 0 10px var(--seg-glow, rgba(56, 189, 248, 0.75)));
+  }
+  .v48-donut-center-num {
+    fill: #0f2942;
+    font-size: 20px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+  .v48-donut-center-sub {
+    fill: #64748b;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  html[data-theme="dark"] .v48-donut-center-num {
+    fill: #f0faff;
+    filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
+  }
+  html[data-theme="dark"] .v48-donut-center-sub {
+    fill: #93b4cc;
+  }
+  .v48-donut-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+  .v48-leg-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 9px;
+    background: rgba(148, 163, 184, 0.09);
+    font-size: 11.5px;
+    cursor: default;
+    transition: background-color 0.16s ease, transform 0.16s ease;
+  }
+  .v48-leg-row:hover {
+    background: color-mix(in srgb, var(--v47-accent, #08b7a8) 14%, transparent);
+    transform: translateX(3px);
+  }
+  html[data-theme="dark"] .v48-leg-row {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .v48-leg-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    color: #263f54;
+    font-weight: 700;
+  }
+  html[data-theme="dark"] .v48-leg-left { color: #d8eefc; }
+  .v48-leg-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 8px currentColor;
+  }
+  .v48-leg-val {
+    font-weight: 800;
+    color: #0f2942;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  html[data-theme="dark"] .v48-leg-val { color: #ffffff; }
+
+  /* 3D Glowing Wave / Area Nodes */
+  .v48-wave-dot {
+    cursor: pointer;
+    transition: transform 0.18s ease, filter 0.18s ease;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .v48-wave-dot:hover {
+    transform: scale(1.45);
+    filter: drop-shadow(0 0 10px #ffffff);
+  }
+
+  /* ---------- 3. UPGRADE EXISTING PM PROGRESS 3D CHARTS WITH NEON GLOW ---------- */
+  #pm-progress-page .pm-visual-chart-panel,
+  #pm-progress-page .pm-dept-trend {
+    position: relative;
+    border-color: color-mix(in srgb, var(--v47-accent, #06b6d4) 32%, rgba(148, 163, 184, 0.24)) !important;
+  }
+  html[data-theme="dark"] #pm-progress-page .pm-visual-chart-panel,
+  html[data-theme="dark"] #pm-progress-page .pm-dept-trend {
+    box-shadow:
+      0 14px 34px rgba(2, 10, 22, 0.52),
+      0 0 24px color-mix(in srgb, var(--v47-accent, #06b6d4) 14%, transparent) !important;
+  }
+  #pm-progress-page .pm-3d-column {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+    transform-box: fill-box;
+    transform-origin: bottom center;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #pm-progress-page .pm-3d-column:hover {
+      transform: translateY(-4px);
+      filter: brightness(1.14) !important;
+    }
+  }
+
+  /* ---------- 4. LOGIN SCREEN 3D GLOWING SHOWCASE CHART ---------- */
+  .v48-login-chart-box {
+    margin: 10px 0 4px;
+    padding: 10px 10px 6px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(11, 30, 48, 0.90), rgba(16, 44, 68, 0.85));
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 22px rgba(6, 20, 36, 0.22);
+  }
+  html[data-theme="light"] .v48-login-chart-box {
+    background: linear-gradient(145deg, #0f2942, #153957);
+    border-color: rgba(14, 165, 233, 0.36);
+  }
+  .v48-login-chart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #7dd3fc;
+    margin-bottom: 4px;
+  }
+  .v48-login-chart-head span:last-child {
+    color: #34d399;
+  }
+  .v48-login-chart-box .v48-val-label {
+    fill: #f0faff !important;
+  }
+  .v48-login-chart-box .v48-axis-label {
+    fill: #9ec0d8 !important;
+  }
+  .v48-login-chart-box .v48-grid-line {
+    stroke: rgba(56, 189, 248, 0.20) !important;
+  }
+
+  /* ---------- 5. FLOATING INTERACTIVE 3D CHART TOOLTIP ---------- */
+  #v48ChartTip {
+    position: fixed;
+    left: 0; top: 0;
+    z-index: 1500;
+    display: none;
+    pointer-events: none;
+    padding: 8px 12px;
+    border-radius: 11px;
+    background: rgba(8, 22, 38, 0.96);
+    color: #f0faff;
+    border: 1px solid color-mix(in srgb, var(--v47-accent-2, #38bdf8) 60%, rgba(255, 255, 255, 0.2));
+    box-shadow: 0 14px 32px rgba(2, 10, 22, 0.48), 0 0 16px var(--v47-glow, rgba(56, 189, 248, 0.35));
+    font-size: 12px;
+    line-height: 1.4;
+    max-width: 240px;
+    will-change: transform;
+  }
+  #v48ChartTip.is-visible { display: block; }
+  #v48ChartTip .v48-tip-label {
+    font-weight: 800;
+    color: #7dd3fc;
+    font-size: 11.5px;
+    margin-bottom: 2px;
+  }
+  #v48ChartTip .v48-tip-val {
+    font-weight: 800;
+    color: #ffffff;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  #v48ChartTip .v48-tip-sub {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-top: 1px;
+  }
+
+  @keyframes v48BarRise {
+    0%   { opacity: 0; transform: scaleY(0.12); }
+    100% { opacity: 1; transform: scaleY(1); }
+  }
+  @keyframes v48PulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.45; transform: scale(0.75); }
+  }
+}
+
+/* 100% Print & PDF Safe */
+@media print {
+  .v48-deck,
+  .v48-login-chart-box,
+  #v48ChartTip {
+    display: none !important;
+  }
+}
