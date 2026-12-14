@@ -44,7 +44,8 @@
 <link rel="stylesheet" href="css/theme-consistency.css?v=29">
 <link rel="stylesheet" href="css/pm-department-trend.css?v=33">
 <link rel="stylesheet" href="css/pm-hidden-sidebar.css?v=34">
-<link rel="stylesheet" href="css/pm-catalog.css?v=42">
+<link rel="stylesheet" href="css/pm-catalog.css?v=52-dept">
+<link rel="stylesheet" href="css/pm-display-names.css?v=53-names">
 <link rel="stylesheet" href="css/performance-v39.css?v=39">
 <link rel="stylesheet" href="css/pm-sidebar-order.css?v=43">
 <link rel="stylesheet" href="css/ui-flair-v44.css?v=51">
@@ -52,7 +53,7 @@
   <link rel="stylesheet" href="css/ui-flair-v46.css?v=46">
   <link rel="stylesheet" href="css/ui-flair-v47.css?v=51">
   <link rel="stylesheet" href="css/ui-charts-3d-v48.css?v=49">
-  <link rel="stylesheet" href="css/ui-mobile-perf-v49.css?v=49.4">
+  <link rel="stylesheet" href="css/ui-mobile-perf-v49.css?v=54-login">
   <link rel="stylesheet" href="css/ui-vibrant-v50.css?v=50.1">
   <link rel="stylesheet" href="css/ui-perf-v51.css?v=51">
 </head>
@@ -215,7 +216,10 @@
 
     <div class="sidebar-scroll">
       <div class="pm-quick-find" id="pmQuickFindBox">
+        <div class="pm-name-heading">
         <label class="pm-quick-find-label" for="pmQuickFindInput"><i class="fa-solid fa-magnifying-glass"></i><span>ค้นหาฟอร์ม PM</span></label>
+        <button class="admin-only" id="pmNameShortcut" type="button" onclick="openPmNames()" aria-haspopup="dialog" title="แก้ไขชื่อแผนก กลุ่มฟอร์ม หรือฟอร์ม"><span aria-hidden="true">✎</span> แก้ไขชื่อ</button>
+        </div>
         <input id="pmQuickFindInput" type="search" autocomplete="off" placeholder="รหัส / ชื่อ เช่น SEL-001" oninput="filterPmQuickFind()" onfocus="filterPmQuickFind()" onkeydown="handlePmQuickFindKey(event)" aria-controls="pmQuickFindResults" aria-label="ค้นหาแบบฟอร์ม PM">
         <div id="pmQuickFindResults" class="pm-quick-find-results" role="listbox" hidden></div>
       </div>
@@ -994,24 +998,53 @@
 <script src="js/data/task-templates.js"></script>
 <script src="js/data/additive-resin-maps.js"></script>
 <script src="js/utils.js?v=46"></script>
-<script src="js/database.js?v=46"></script>
+<script src="js/database.js?v=53-names"></script>
 <script src="js/auth.js?v=46"></script>
 <script src="js/dept-tank.js?v=45"></script>
 <script src="js/pm-template-editor.js?v=46"></script>
-<script src="js/form-render.js?v=51-hom"></script>
-<script src="js/ui.js?v=43"></script>
-<script src="js/progress.js?v=51-hom"></script>
+<script src="js/form-render.js?v=53-names"></script>
+<script src="js/ui.js?v=53-names"></script>
+<script src="js/progress.js?v=53-names"></script>
 <script src="js/pm-department-trend.js?v=39"></script>
-<script src="js/export-pdf.js?v=49"></script>
-<script src="js/activity-log.js?v=46"></script>
-<script src="js/admin-panel.js?v=46"></script>
-<script src="js/history-nextdue.js?v=46"></script>
-<script src="js/result-notes-v9.js?v=46"></script>
-<script src="js/pm-work-center-v23.js?v=51-hom"></script>
-<script src="js/pm-hidden-sidebar.js?v=38"></script>
+<script src="js/export-pdf.js?v=53-names"></script>
+<script src="js/activity-log.js?v=53-names"></script>
+<script src="js/admin-panel.js?v=53-names"></script>
+<script src="js/history-nextdue.js?v=53-names"></script>
+<script src="js/result-notes-v9.js?v=53-names"></script>
+<script src="js/pm-work-center-v23.js?v=53-names"></script>
+<script src="js/pm-hidden-sidebar.js?v=53-names"></script>
+<dialog id="pmNameDialog" aria-labelledby="pmNameTitle" oncancel="if(pmNameBusy)event.preventDefault()">
+  <form onsubmit="event.preventDefault();window.pmNameSave()">
+    <fieldset id="pmNameFields">
+      <div class="pm-name-top">
+        <h2 id="pmNameTitle">แก้ไขชื่อใน Sidebar</h2>
+        <button type="button" aria-label="ปิดหน้าต่างแก้ไขชื่อ" onclick="this.closest('dialog').close()">×</button>
+      </div>
+      <p>ชื่อใหม่จะแสดงในเมนูและรายงานของทุกคน รหัสเครื่อง ผลตรวจ และข้อมูลใน Equipment Info. จะคงเดิม</p>
+      <div class="pm-name-grid">
+        <label>ประเภทที่ต้องการแก้ไข<select id="pmNameKind" onchange="pmNamePick()"><option value="dept">แผนก</option><option value="group">กลุ่มฟอร์ม</option><option value="form">ฟอร์ม</option></select></label>
+        <label>แผนก<select id="pmNameDept" onchange="pmNamePick()"></select></label>
+        <label>กลุ่มฟอร์ม<select id="pmNameGroup" onchange="pmNamePick()"></select></label>
+        <label>ฟอร์ม<select id="pmNameForm" onchange="pmNameLoad()"></select></label>
+      </div>
+      <div class="pm-name-editor">
+        <div>ชื่อเดิม <strong id="pmNameOriginal"></strong></div>
+        <label>ชื่อที่ต้องการแสดง<input type="text" id="pmNewName" maxlength="80" autocomplete="off" required></label>
+      </div>
+      <div id="pmNameStatus" role="status" aria-live="polite"></div>
+      <div class="pm-name-actions">
+        <button type="button" id="pmNameReset" onclick="window.pmNameSave(true)">คืนชื่อเดิม</button>
+        <button type="button" onclick="this.closest('dialog').close()">ยกเลิก</button>
+        <button type="submit" id="pmNameSave">บันทึกชื่อ</button>
+      </div>
+    </fieldset>
+  </form>
+</dialog>
+
 <dialog id="pmCatalogDialog" oncancel="if(pmCatalogSaving)event.preventDefault()">
 <div class="pm-catalog-heading"><h2>จัดการแผนกและสร้างฟอร์ม PM</h2><button type="button" class="pm-catalog-secondary" onclick="this.closest('dialog').close()">ปิด ×</button></div>
 <p class="pm-catalog-hint">เฉพาะ Administrator · บันทึกลง Supabase · ไม่ต้องแก้ไฟล์ HTML</p>
+<button type="button" class="pm-catalog-primary" aria-haspopup="dialog" onclick="openPmNames()">แก้ไขชื่อแผนก / กลุ่มฟอร์ม / ฟอร์ม</button>
 <details id="pmIconPanel" class="pm-catalog-block pm-v41-icon-panel" ontoggle="if(this.open)pmIconRefreshPicker()">
 <summary><i class="fa-solid fa-icons" aria-hidden="true"></i> ตั้งค่าไอคอน Sidebar</summary>
 <p class="pm-catalog-hint">พิมพ์ชื่อหรือ class Font Awesome ของแผนก กลุ่มฟอร์ม หรือฟอร์มย่อยได้ทั้งรายการเดิมและรายการที่สร้างเอง</p>
@@ -1026,19 +1059,37 @@
 <div class="pm-catalog-management-actions"><button type="button" class="pm-catalog-primary" onclick="pmCatalogRenameDept()"><i class="fa-solid fa-pen"></i> บันทึกชื่อแผนก</button><button type="button" class="pm-catalog-danger" onclick="pmCatalogDeleteDept()"><i class="fa-solid fa-trash-can"></i> ลบแผนก</button></div>
 <p class="pm-catalog-hint">ลบได้เฉพาะแผนกที่สร้างเองและไม่มีฟอร์มเหลืออยู่</p>
 <label class="pm-catalog-manage-label">ฟอร์มที่สร้างเอง (ทุกแผนก)<select id="pmManageForm" onchange="pmCatalogManageFormSelection()"></select></label>
-<p id="pmManageFormGroupHint" class="pm-catalog-hint"></p><div class="pm-catalog-fields"><label>กลุ่มฟอร์มปลายทาง<select id="pmManageGroupSelect" onchange="pmCatalogToggleGroupInput('pmManageGroupSelect','pmManageGroupName')"></select></label><label hidden>ชื่อกลุ่มใหม่<input id="pmManageGroupName" maxlength="80" placeholder="เช่น Pump / Mixer"></label></div><div class="pm-catalog-management-actions"><button type="button" class="pm-catalog-primary" onclick="pmCatalogMoveForm()"><i class="fa-solid fa-folder-open"></i> บันทึก / ย้ายกลุ่มฟอร์ม</button><button type="button" class="pm-catalog-danger" onclick="pmCatalogDeleteForm()"><i class="fa-solid fa-trash-can"></i> ลบฟอร์มที่เลือก</button></div>
+<p id="pmManageFormGroupHint" class="pm-catalog-hint"></p>
+<div class="pm-catalog-fields">
+  <label>Department ที่แสดงบนฟอร์ม<input type="text" id="pmManageDepartmentText" maxlength="100" autocomplete="off" placeholder="เลือกฟอร์มที่สร้างเองก่อน" aria-describedby="pmManageDepartmentHint" readonly></label>
+  <label>กลุ่มฟอร์มปลายทาง<select id="pmManageGroupSelect" onchange="pmCatalogToggleGroupInput('pmManageGroupSelect','pmManageGroupName')"></select></label><label hidden>ชื่อกลุ่มใหม่<input id="pmManageGroupName" maxlength="80" placeholder="เช่น Pump / Mixer"></label>
+</div>
+<p class="pm-catalog-hint" id="pmManageDepartmentHint">แก้ชื่อ Department ใน Equipment Info. และ PDF ได้โดยไม่ต้องย้ายกลุ่มฟอร์ม</p>
+<div class="pm-catalog-management-actions"><button type="button" class="pm-catalog-primary" onclick="pmCatalogSaveFormSettings()"><i class="fa-solid fa-check"></i> บันทึก Department และกลุ่มฟอร์ม</button><button type="button" class="pm-catalog-danger" onclick="pmCatalogDeleteForm()"><i class="fa-solid fa-trash-can"></i> ลบฟอร์มที่เลือก</button></div>
 <p class="pm-catalog-hint">การลบฟอร์มจะลบผลตรวจและข้อมูลของฟอร์มนั้นถาวร</p><p id="pmManageMessage" role="status" aria-live="polite"></p></div>
-<div class="pm-catalog-block"><h3>3. สร้างฟอร์ม PM</h3><div class="pm-catalog-fields"><label>แผนก *<select id="pmCatalogDept" onchange="pmCatalogCreateGroupSelection()"></select></label><label>กลุ่มฟอร์ม *<select id="pmCatalogGroupSelect" onchange="pmCatalogToggleGroupInput('pmCatalogGroupSelect','pmCatalogGroupName')"></select></label><label hidden>ชื่อกลุ่มใหม่ *<input id="pmCatalogGroupName" maxlength="80" placeholder="เช่น Pump / Letdown Tanks"></label><label>รหัส / ชื่อฟอร์ม *<input id="pmCatalogCode" maxlength="80" placeholder="เช่น P-101"></label><label>ชื่อรายละเอียดฟอร์ม<input id="pmCatalogDescription" maxlength="150" placeholder="เช่น Transfer Pump"></label><label>Functional Location<input id="pmCatalogLocation" maxlength="100" placeholder="เช่น T-M-01-00-P101"></label></div><div id="pmCatalogSections"></div><button type="button" class="pm-catalog-secondary" onclick="pmCatalogAddSection()">+ เพิ่มชุดอุปกรณ์</button></div>
+<div class="pm-catalog-block"><h3>3. สร้างฟอร์ม PM</h3>
+<div class="pm-catalog-fields">
+  <label>แผนกในเมนูและ PM Progress *<select id="pmCatalogDept" onchange="pmCatalogCreateGroupSelection()"></select></label>
+  <label>กลุ่มฟอร์ม *<select id="pmCatalogGroupSelect" onchange="pmCatalogToggleGroupInput('pmCatalogGroupSelect','pmCatalogGroupName')"></select></label>
+  <label hidden class="pm-catalog-span">ชื่อกลุ่มใหม่ *<input id="pmCatalogGroupName" maxlength="80" placeholder="เช่น Pump / Letdown Tanks"></label>
+  <label>รหัส / ชื่อฟอร์ม *<input id="pmCatalogCode" maxlength="80" placeholder="เช่น P-101"></label>
+  <label>ชื่อรายละเอียดฟอร์ม<input id="pmCatalogDescription" maxlength="150" placeholder="เช่น Transfer Pump"></label>
+  <label>Functional Location<input id="pmCatalogLocation" maxlength="100" placeholder="เช่น T-M-01-00-P101"></label>
+  <label>Department ที่แสดงบนฟอร์ม<input type="text" id="pmCatalogDepartmentText" maxlength="100" autocomplete="off" placeholder="เช่น Emulsion 1 หรือ Enamel" aria-describedby="pmCatalogDepartmentHint"></label>
+</div>
+<p id="pmCatalogDepartmentHint" class="pm-catalog-hint">พิมพ์ชื่อ Department สำหรับ Equipment Info. และ PDF ได้เอง หากเว้นว่างจะแสดงขีด (-)</p>
+<div id="pmCatalogSections"></div><button type="button" class="pm-catalog-secondary" onclick="pmCatalogAddSection()">+ เพิ่มชุดอุปกรณ์</button></div>
 <p id="pmCatalogMessage" role="status" aria-live="polite"></p><div class="pm-catalog-footer"><small>ตรวจสอบข้อมูลก่อนกดบันทึก</small><button type="button" class="pm-catalog-primary" onclick="pmCatalogCreateForm()">บันทึกและเปิดฟอร์ม</button></div>
 </dialog>
-<script src="js/pm-catalog.js?v=51-hom"></script>
-<script src="js/pm-sidebar-icons.js?v=42"></script>
+<script src="js/pm-catalog.js?v=53-names"></script>
+<script src="js/pm-display-names.js?v=53-names"></script>
+<script src="js/pm-sidebar-icons.js?v=53-names"></script>
 <script src="js/pm-sidebar-order.js?v=43"></script>
 <script src="js/ui-flair-v44.js?v=51"></script>
 <script src="js/ui-flair-v45.js?v=51"></script>
-<script src="js/ui-flair-v46.js?v=46"></script>
+<script src="js/ui-flair-v46.js?v=53-names"></script>
 <script src="js/ui-flair-v47.js?v=50"></script>
-<script src="js/ui-charts-3d-v48.js?v=51"></script>
+<script src="js/ui-charts-3d-v48.js?v=53-names"></script>
 <script src="js/ui-mobile-perf-v49.js?v=51"></script>
 <script src="js/main.js?v=46"></script>
 </body>
