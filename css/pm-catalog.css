@@ -10,3 +10,7 @@
 .pm-v41-icon-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}.pm-v41-icon-preview>div{background:#214559;color:#dff9f5;padding:9px 14px;border-radius:7px;display:flex;align-items:center;gap:9px}.pm-v41-icon-preview i{color:#54ddcb;width:18px;text-align:center}
 #pmIconStatus{color:#16b9a3;min-height:18px;margin-bottom:0!important}html[data-theme=light] #pmIconStatus{color:#087d70}#pmIconStatus.error,html[data-theme=light] #pmIconStatus.error{color:#db4a4a}
 #sidebar .pm-side-form-code .pm-v41-form-icon{font-size:11px;width:14px;margin-right:5px;text-align:center;color:inherit;opacity:.9}
+
+#pmCatalogDialog .pm-catalog-span{grid-column:1/-1}
+#pmCatalogDialog #pmManageDepartmentText:read-only{opacity:.7;cursor:default}
+#dept-display{overflow-wrap:anywhere;white-space:normal}

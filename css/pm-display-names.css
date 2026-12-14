@@ -1,0 +1,46 @@
+/* V53 — administrator entry point and name editor */
+#pmQuickFindBox .pm-name-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:7px}
+#pmQuickFindBox .pm-name-heading label{margin:0;letter-spacing:0;min-width:0}
+#pmNameShortcut{padding:3px 7px;align-items:center;gap:4px;line-height:1.35;white-space:nowrap;cursor:pointer;font:inherit;font-weight:700;font-size:11.5px;border:1px solid #63d7cb69;border-radius:7px;background:#0f887739;color:#9ff9e9}
+#pmNameShortcut span{font-size:14px;line-height:1.2}
+#pmNameShortcut:hover,#pmNameShortcut:focus-visible{background:#0c8376;color:white}
+body.pm-order-mode #pmNameShortcut{display:none!important}
+#sidebar .pm-dept-label,#sidebar .tank-nav .menu-label,#sidebar .pm-side-form-code,#sidebar .pm-side-form-description{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#sidebar .tank-nav .menu-label,#sidebar .pm-dept-label{padding-block:5px}
+#pmNameDialog{
+  --nm-bg:#10293c;--nm-text:#f0f8ff;--nm-muted:#b2ccdd;--nm-border:#3b5c73;
+  --nm-input:#163349;--nm-accent:#58e2ca;--nm-tint:#0d93851f;--nm-error:#ffa6ae;
+  box-sizing:border-box;width:min(480px,94vw);max-height:92dvh;overflow:auto;
+  margin:auto;background:var(--nm-bg);color:var(--nm-text);font:inherit;
+  border:1px solid var(--nm-border);border-radius:18px;padding:22px;box-shadow:0 24px 80px #0007;
+}
+html[data-theme="light"] #pmNameDialog{
+  --nm-bg:#fff;--nm-text:#13354a;--nm-muted:#466477;--nm-border:#c1d5de;
+  --nm-input:#f7fafc;--nm-accent:#006c62;--nm-tint:#eaf9f7;--nm-error:#ae182d;
+}
+#pmNameDialog::backdrop{background:#041522aa}
+#pmNameDialog :is(form,fieldset){margin:0;border:0;padding:0;min-width:0}
+#pmNameDialog .pm-name-top,#pmNameDialog .pm-name-actions{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#pmNameDialog h2{font-size:20px;line-height:1.4;margin:0;font-weight:750;color:inherit}
+#pmNameDialog p{font-size:13px;line-height:1.65;color:var(--nm-muted);margin:8px 0 18px}
+#pmNameDialog .pm-name-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#pmNameDialog label{display:grid;min-width:0;gap:6px;font:inherit;font-size:13px;font-weight:650}
+#pmNameDialog [hidden]{display:none!important}
+#pmNameDialog :is(input,select,button){box-sizing:border-box;min-width:0;min-height:40px;border:1px solid var(--nm-border);border-radius:9px;padding:8px 10px;background:var(--nm-input);color:var(--nm-text);font:inherit;font-size:14px}
+#pmNameDialog :is(input,select){width:100%;text-overflow:ellipsis}
+#pmNameDialog :is(input,select,button):focus-visible{outline:2px solid var(--nm-accent);outline-offset:2px}
+#pmNameDialog button{cursor:pointer;font-weight:700}
+#pmNameDialog button:disabled{opacity:.46;cursor:default}
+#pmNameDialog button:enabled:hover{border-color:var(--nm-accent)}
+#pmNameDialog .pm-name-top button{font-size:23px;line-height:1;padding:4px;min-width:32px;min-height:32px;color:var(--nm-muted);background:none;border-color:transparent}
+#pmNameDialog .pm-name-editor{border-radius:12px;background:var(--nm-tint);border:1px solid #16b3a255;margin-top:18px;padding:14px}
+#pmNameDialog .pm-name-editor>div{color:var(--nm-muted);font-size:13px;margin-bottom:10px;overflow-wrap:anywhere}
+#pmNameOriginal{margin-inline-start:5px;color:var(--nm-accent)}
+#pmNameDialog #pmNewName{font-size:16px;font-weight:600}
+#pmNameDialog #pmNameSave{background:#087c70;border-color:#0b998a;color:#fff;padding-inline:18px}
+#pmNameDialog #pmNameSave:hover{background:#076b5f}
+#pmNameDialog #pmNameReset{margin-right:auto;background:transparent;color:var(--nm-muted);padding-inline:6px;border-color:transparent}
+#pmNameStatus{min-height:18px;margin:5px 0;font-size:13px;color:var(--nm-muted)}
+#pmNameStatus.error{color:var(--nm-error)}
+@media(max-width:480px){#pmNameDialog{padding:16px}#pmNameDialog .pm-name-grid{grid-template-columns:minmax(0,1fr);gap:9px}#pmNameDialog .pm-name-actions{flex-wrap:wrap}}
+@media print{#pmNameDialog,#pmNameShortcut{display:none!important}}
