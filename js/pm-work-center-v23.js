@@ -20,7 +20,7 @@ function invalidatePmV23Caches(){ __pmV23AbnormalCache=null; }
 function pmV23MonthKey(year,month){ return `${year}-${String(month).padStart(2,"0")}`; }
 function pmV23SelectedKey(){ return pmV23MonthKey(pmV23Year,pmV23Month); }
 function pmV23SearchText(record){
-  return [record.tank,record.displayTank,record.groupType,record.groupLabel,record.deptLabel,record.orderNo,record.desc,record.pmUser].join(" ").toLocaleLowerCase();
+  return [record.tank,record.displayTank,pmCustomForm(record.tank)?.description,record.groupType,record.groupLabel,record.deptLabel,record.orderNo,record.desc,record.pmUser].join(" ").toLocaleLowerCase();
 }
 function pmV23CountSummary(parts){
   return parts.map(([label,value,sub,kind])=>`<div class="pm-v23-stat ${kind||""}"><div class="pm-v23-stat-label">${esc(label)}</div><strong>${Number(value).toLocaleString("th-TH")}</strong><small>${esc(sub||"")}</small></div>`).join("");

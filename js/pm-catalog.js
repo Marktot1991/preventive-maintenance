@@ -8,7 +8,8 @@ function pmCatalogGroup(dept){return 'pmcustom_'+dept;}
 // V40: existing group IDs or custom group IDs stored on the form; no new DB keys.
 const pmCatalogBuiltInLists=new Map(),pmCatalogFormGroups=new Map();
 function pmCatalogGroupForForm(id){return pmCatalogFormGroups.get(id);}
-function pmCatalogResolveGroup(f){
+function pmCatalogResolveGroup(f,enamelDept){
+  if(f.groupId===pmHorizontalMill.groupId && f.dept===enamelDept)return f.groupId;
   if(pmCatalogBuiltInLists.has(f.groupId)&&pmSidebarGroupDepartment[f.groupId]===f.dept)return f.groupId;
   if(typeof f.groupId==='string'&&/^pmg[a-f0-9]{32}$/.test(f.groupId)&&typeof f.groupName==='string'&&f.groupName.trim()&&f.groupName.length<=80){
     if(!pmCustomGroups.has(f.groupId)||pmSidebarGroupDepartment[f.groupId]===f.dept)return f.groupId;
@@ -48,7 +49,42 @@ function pmCatalogReadGroup(dept,selectId,nameId,allowUngrouped=false){
   if(!option)throw new Error('กรุณาเลือกกลุ่มฟอร์มหรือสร้างกลุ่มใหม่');
   return {groupId:option[0],groupName:option[1]};
 }
-function pmCustomForm(tank){return pmCustomForms.get(tank);}
+function pmCatalogDeptTitle(dept){
+  const name=pmSidebarDepartmentNames[dept];
+  return name?.trim().toLowerCase()==='en'?'Enamel':name;
+}
+function pmCustomForm(tank){return pmCustomForms.get(tank)||pmHorizontalMill.forms.get(tank);}
+// Both persisted and bundled forms use the same navigation and report indexes.
+// Keep only persisted forms in the catalogue's move/delete controls.
+function pmCatalogAttachForm(id,dept,group,label){
+  pmCatalogFormGroups.set(id,group);
+  if(pmCatalogBuiltInLists.has(group)){
+    if(tankGroupMapping[group]===pmCatalogBuiltInLists.get(group))tankGroupMapping[group]=[...tankGroupMapping[group]];
+  }else if(!pmCustomGroups.has(group)){
+    pmCustomGroups.add(group);
+    tankGroupMapping[group]=[];
+    pmSidebarGroupDepartment[group]=dept;
+    pmProgressDeptByGroup[group]=dept;
+    pmProgressGroupLabels[group]=label;
+  }
+  tankGroupMapping[group].push(id);
+}
+function pmCatalogAttachMills(dept){
+  const {forms,groupName,groupId}=pmHorizontalMill;
+  const normalize=value=>String(value||'').trim().toLowerCase();
+  const group=pmCatalogGroupOptions(dept).find(([,name])=>normalize(name)===normalize(groupName))?.[0]||groupId;
+  const existing=new Set();
+  for(const f of pmCustomForms.values()){
+    if(f.dept!==dept)continue;
+    existing.add(normalize(f.code));
+    existing.add(normalize(f.location));
+  }
+  for(const f of forms.values()){
+    // An existing EN form retains its original key, PM history and template.
+    if(existing.has(normalize(f.location))||existing.has(normalize(f.code)))continue;
+    pmCatalogAttachForm(f.id,dept,group,groupName);
+  }
+}
 function pmCatalogRefresh(){
   // Restore built-in membership before reattaching dynamic forms, avoiding duplicates.
   if(!pmCatalogBuiltInLists.size)for(const [g,tanks] of Object.entries(tankGroupMapping))pmCatalogBuiltInLists.set(g,tanks);
@@ -66,14 +102,16 @@ function pmCatalogRefresh(){
   }
   const styles=[];
   const depts=entries.filter(r=>r.kind==='department'&&/^pmd[a-f0-9]{32}$/.test(r.id)&&typeof r.name==='string'&&r.name.trim()).sort((a,b)=>a.name.localeCompare(b.name,'th'));
+  const enamel=pmHorizontalMill.departmentFor(depts);
+  if(enamel===pmHorizontalMill.defaultDept)depts.push(enamel);
   for(const d of depts){
     pmCustomDepts.add(d.id);pmSidebarDepartmentNames[d.id]=d.name;
     const i=pmCustomDepts.size-1,idx=i%pmCatalogColors.length;
     PM_TREND_DEPTS.push({id:d.id,name:d.name,shape:['circle','square','diamond','triangle'][i%4]});
-    RESULT_NOTE_DEPARTMENTS.push({id:d.id,label:d.name,subtitle:d.name,icon:'fa-industry'});
+    RESULT_NOTE_DEPARTMENTS.push({id:d.id,label:d.name,subtitle:pmCatalogDeptTitle(d.id),icon:'fa-industry'});
     styles.push(`.pm-trend-${d.id}{--trend-series:${pmCatalogColors[idx]}}html[data-theme="light"] .pm-trend-${d.id}{--trend-series:${pmCatalogLight[idx]}}`);
     const section=document.createElement('section');section.className='pm-dept-section';section.dataset.pmDept=d.id;section.dataset.pmCatalogNode='1';
-    section.innerHTML=`<button type="button" class="pm-dept-toggle" aria-expanded="false" onclick="togglePmSidebarDepartment('${d.id}')"><i class="fa-solid fa-industry"></i><span class="pm-dept-label">${esc(d.name)}</span><i class="fa-solid fa-chevron-down pm-dept-chevron"></i></button><div class="pm-dept-body" id="pm-dept-body-${d.id}" hidden></div>`;
+    section.innerHTML=`<button type="button" class="pm-dept-toggle" aria-expanded="false" aria-controls="pm-dept-body-${d.id}" onclick="togglePmSidebarDepartment('${d.id}')"><i class="fa-solid fa-industry"></i><span class="pm-dept-label">${esc(d.name)}</span><i class="fa-solid fa-chevron-down pm-dept-chevron"></i></button><div class="pm-dept-body" id="pm-dept-body-${d.id}" hidden></div>`;
     document.getElementById('navPmCatalog').before(section);
     const rn=document.createElement('div');rn.className='result-note-dept-section';rn.dataset.pmCatalogNode='1';
     rn.innerHTML=`<button type="button" class="result-note-dept-link" data-result-dept="${d.id}" onclick="toggleResultNoteDepartment('${d.id}')" aria-expanded="false"><i class="fa-solid fa-industry"></i><span class="result-note-dept-name">${esc(d.name)}</span><i class="fa-solid fa-chevron-down result-note-dept-chevron"></i></button><div id="resultNoteForms-${d.id}" class="result-note-form-submenu" hidden><div id="resultNoteSideList-${d.id}" class="result-note-side-form-list"></div></div>`;
@@ -82,19 +120,20 @@ function pmCatalogRefresh(){
   for(const f of entries.filter(r=>r.kind==='form').sort((a,b)=>String(a.code).localeCompare(String(b.code),'th'))){
     if(!/^pmf[a-f0-9]{32}$/.test(f.id)||!Object.hasOwn(pmSidebarDepartmentNames,f.dept)||typeof f.code!=='string'||!Array.isArray(f.sections)||!f.sections.length)continue;
     if(!f.sections.every(s=>s&&typeof s.eq==='string'&&typeof s.desc==='string'&&Array.isArray(s.tasks)&&s.tasks.every(t=>t&&typeof t.n==='string')))continue;
-    pmCustomForms.set(f.id,f);const g=pmCatalogResolveGroup(f);pmCatalogFormGroups.set(f.id,g);
-    if(pmCatalogBuiltInLists.has(g)){
-      if(tankGroupMapping[g]===pmCatalogBuiltInLists.get(g))tankGroupMapping[g]=[...tankGroupMapping[g]];
-    }else if(!pmCustomGroups.has(g)){pmCustomGroups.add(g);tankGroupMapping[g]=[];pmSidebarGroupDepartment[g]=f.dept;pmProgressDeptByGroup[g]=f.dept;pmProgressGroupLabels[g]=g===pmCatalogGroup(f.dept)?`PM · ${pmSidebarDepartmentNames[f.dept]}`:f.groupName.trim();}
-    tankGroupMapping[g].push(f.id);
+    pmCustomForms.set(f.id,f);
+    const g=pmCatalogResolveGroup(f,enamel.id);
+    const label=g===pmCatalogGroup(f.dept)?`PM · ${pmSidebarDepartmentNames[f.dept]}`:
+      g===pmHorizontalMill.groupId?pmHorizontalMill.groupName:String(f.groupName||'').trim();
+    pmCatalogAttachForm(f.id,f.dept,g,label);
   }
+  pmCatalogAttachMills(enamel.id);
   // An empty department still appears in the sidebar and department filters.
   for(const g of pmCustomGroups){
     const dept=pmSidebarGroupDepartment[g],group=document.createElement('div'),direct=g===pmCatalogGroup(dept);group.className='pm-side-group'+(direct?' pm-catalog-direct':'');group.dataset.pmSideGroup=g;group.dataset.pmCatalogNode='1';
     const label=esc(pmProgressGroupLabels[g]);
     group.innerHTML=direct?`<div class="pm-side-form-panel"><div class="pm-side-form-list"></div></div>`:`<button type="button" class="sidebar-link tank-nav" data-type="${g}" onclick="togglePmSidebarCategory('${g}')" aria-expanded="false" aria-controls="pm-side-forms-${g}"><i class="fa-solid fa-folder"></i><span class="menu-label">${label}</span><i class="fa-solid fa-chevron-down pm-side-chevron" aria-hidden="true"></i></button><div class="pm-side-form-panel" id="pm-side-forms-${g}" hidden><div class="pm-side-form-list" role="group" aria-label="${label}"></div></div>`;
     document.getElementById('pm-dept-body-'+dept).append(group);
-    const sel=document.createElement('select');sel.id=g+'Select';sel.dataset.pmCatalogNode='1';sel.add(new Option('-- เลือกฟอร์ม --',''));for(const id of tankGroupMapping[g])sel.add(new Option(pmCustomForms.get(id).code,id));document.getElementById('legacy-controls').append(sel);
+    const sel=document.createElement('select');sel.id=g+'Select';sel.dataset.pmCatalogNode='1';sel.add(new Option('-- เลือกฟอร์ม --',''));for(const id of tankGroupMapping[g])sel.add(new Option(pmCustomForm(id).code,id));document.getElementById('legacy-controls').append(sel);
     if(activeTankType===g&&tankGroupMapping[g].includes(activeTankName))sel.value=activeTankName;
   }
   for(const [g] of pmCatalogBuiltInLists){
@@ -102,7 +141,7 @@ function pmCatalogRefresh(){
     for(const id of tankGroupMapping[g])if(pmCustomForms.has(id)){const opt=new Option(pmCustomForms.get(id).code,id);opt.dataset.pmCatalogNode='1';sel.add(opt);}
   }
   const movedGroup=pmCatalogGroupForForm(activeTankName);
-  if(movedGroup&&activeTankType!==movedGroup){
+  if(movedGroup&&(activeTankType!==movedGroup||activeDepartment!==pmSidebarGroupDepartment[movedGroup])){
     activeTankType=movedGroup;activeDepartment=pmSidebarGroupDepartment[movedGroup];
     if(currentPage==='form'){expandedPmSidebarDepartment=activeDepartment;expandedPmSidebarCategory=movedGroup;}
   }
@@ -159,7 +198,7 @@ function pmCatalogFillManagement(preferred){
   const dept=document.getElementById('pmManageDept'),form=document.getElementById('pmManageForm');
   const oldDept=preferred||dept.value,oldForm=form.value;
   dept.replaceChildren(new Option('-- เลือกแผนกที่สร้างเอง --',''));
-  for(const id of pmCustomDepts)dept.add(new Option(pmSidebarDepartmentNames[id],id));
+  for(const id of pmCustomDepts)if(id!==pmHorizontalMill.defaultDept.id)dept.add(new Option(pmSidebarDepartmentNames[id],id));
   dept.value=pmCustomDepts.has(oldDept)?oldDept:'';
   form.replaceChildren(new Option('-- เลือกฟอร์มที่สร้างเอง --',''));
   for(const f of pmCustomForms.values())form.add(new Option(`${pmSidebarDepartmentNames[f.dept]} / ${f.code} · ${f.description||''}`,f.id));
@@ -168,13 +207,13 @@ function pmCatalogFillManagement(preferred){
 }
 function pmCatalogManagementSelection(){const id=document.getElementById('pmManageDept').value;document.getElementById('pmManageDeptName').value=pmCustomDepts.has(id)?pmSidebarDepartmentNames[id]:'';}
 function pmCatalogManageFormSelection(){
-  const f=pmCustomForm(document.getElementById('pmManageForm').value);
+  const f=pmCustomForms.get(document.getElementById('pmManageForm').value);
   const g=f?pmCatalogGroupForForm(f.id):'';
   pmCatalogFillGroupSelect('pmManageGroupSelect','pmManageGroupName',f?.dept||'',f?(g===pmCatalogGroup(f.dept)?'__ungrouped':g):'',true);
   document.getElementById('pmManageFormGroupHint').textContent=f?`แผนก ${pmSidebarDepartmentNames[f.dept]} · กลุ่มปัจจุบัน: ${g===pmCatalogGroup(f.dept)?'ไม่ระบุกลุ่ม':pmProgressGroupLabels[g]}`:'เลือกฟอร์มที่สร้างเองก่อน';
 }
 function pmCatalogMoveForm(){return pmCatalogManageRun(async()=>{
-  const id=document.getElementById('pmManageForm').value,f=pmCustomForm(id);
+  const id=document.getElementById('pmManageForm').value,f=pmCustomForms.get(id);
   if(!f)throw new Error('กรุณาเลือกฟอร์มที่สร้างเอง');
   const group=pmCatalogReadGroup(f.dept,'pmManageGroupSelect','pmManageGroupName',true);
   const key=PM_CATALOG_PREFIX+id,old=dbData[key],record=JSON.parse(old);
@@ -227,7 +266,7 @@ function pmCatalogDeleteDept(){return pmCatalogManageRun(async()=>{
   await pmCatalogAfterManage();pmManageMessage('ลบแผนกเรียบร้อย');
 });}
 function pmCatalogDeleteForm(){return pmCatalogManageRun(async()=>{
-  const id=document.getElementById('pmManageForm').value,f=pmCustomForm(id);
+  const id=document.getElementById('pmManageForm').value,f=pmCustomForms.get(id);
   if(!f)throw new Error('กรุณาเลือกฟอร์มที่สร้างเอง');
   if(!confirm(`ลบฟอร์ม "${f.code}" ในแผนก ${pmSidebarDepartmentNames[f.dept]} ถาวร?\n\nผล OK/NO, Result Note, วันที่ PM และรายการตรวจทั้งหมดของฟอร์มนี้จะถูกลบ ไม่สามารถกู้คืนได้`))return;
   const {error}=await db.rpc('pm_v38_delete_catalog',{p_id:id});if(error)throw error;

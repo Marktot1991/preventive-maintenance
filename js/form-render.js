@@ -298,7 +298,8 @@ function buildFormModel(onSection){
 function renderForm(){
   syncPmTemplateToolbar();
   const deptDisplay = document.getElementById("dept-display");
-  if(pmCustomDepts.has(activeDepartment))deptDisplay.textContent="Department : "+getDeptLabel(activeDepartment);
+  if(pmHorizontalMill.forms.has(activeTankName))deptDisplay.textContent="Department : Enamel";
+  else if(pmCustomDepts.has(activeDepartment))deptDisplay.textContent="Department : "+getDeptLabel(activeDepartment);
   else if(activeDepartment === "em1") deptDisplay.textContent = "Department : Emulsion 1";
   else if(activeDepartment === "resin") deptDisplay.textContent = "Department : Resin PD1";
   else if(activeDepartment === "wwt") deptDisplay.textContent = "Department : WWT";

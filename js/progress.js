@@ -121,7 +121,7 @@ function aggregateProgressByGroup(rows){
 }
 
 function renderDepartmentPanel(dept,rows){
-  const labels=pmCustomDepts.has(dept)?{name:getDeptLabel(dept),title:getDeptLabel(dept),icon:"fa-industry"}:dept==="em1"?{name:"EM1",title:"Emulsion 1",icon:"fa-industry"}:dept==="em2"?{name:"EM2",title:"Emulsion 2",icon:"fa-industry"}:dept==="wwt"?{name:"WWT",title:"Waste Water Treatment",icon:"fa-water"}:{name:"Resin PD1",title:"Resin PD1",icon:"fa-flask-vial"};
+  const labels=pmCustomDepts.has(dept)?{name:getDeptLabel(dept),title:pmCatalogDeptTitle(dept),icon:"fa-industry"}:dept==="em1"?{name:"EM1",title:"Emulsion 1",icon:"fa-industry"}:dept==="em2"?{name:"EM2",title:"Emulsion 2",icon:"fa-industry"}:dept==="wwt"?{name:"WWT",title:"Waste Water Treatment",icon:"fa-water"}:{name:"Resin PD1",title:"Resin PD1",icon:"fa-flask-vial"};
 
   const total=rows.reduce((a,r)=>a+r.total,0);
   const done=rows.reduce((a,r)=>a+r.done,0);
@@ -171,7 +171,7 @@ function renderDepartmentPanel(dept,rows){
 }
 
 function renderRepairDepartmentPanel(dept,rows){
-  const labels=pmCustomDepts.has(dept)?{name:getDeptLabel(dept),title:getDeptLabel(dept)}:dept==="em1"?{name:"EM1",title:"Emulsion 1"}:dept==="em2"?{name:"EM2",title:"Emulsion 2"}:dept==="wwt"?{name:"WWT",title:"Waste Water Treatment"}:{name:"Resin PD1",title:"Resin PD1"};
+  const labels=pmCustomDepts.has(dept)?{name:getDeptLabel(dept),title:pmCatalogDeptTitle(dept)}:dept==="em1"?{name:"EM1",title:"Emulsion 1"}:dept==="em2"?{name:"EM2",title:"Emulsion 2"}:dept==="wwt"?{name:"WWT",title:"Waste Water Treatment"}:{name:"Resin PD1",title:"Resin PD1"};
 
   const total=rows.reduce((a,r)=>a+r.total,0);
   const no=rows.reduce((a,r)=>a+r.no,0);
