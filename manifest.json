@@ -1,0 +1,17 @@
+{
+  "name": "PM Dashboard — Preventive Maintenance",
+  "short_name": "PM Dashboard",
+  "description": "Preventive Maintenance Checklist, Progress Dashboard & Equipment Tracking",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b2239",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
