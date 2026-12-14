@@ -2,8 +2,13 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1200, user-scalable=yes">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="stylesheet" href="css/desktop-mobile-v36.css?v=36">
+<script src="js/theme-preference.js"></script>
 <title>Preventive Maintenance Form</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d9488">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -12,7 +17,7 @@
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/overrides.css">
 <link rel="stylesheet" href="css/progress.css">
-<link rel="stylesheet" href="css/print.css">
+<link rel="stylesheet" href="css/print.css?v=48.2">
 <link rel="stylesheet" href="css/theme-industrial.css">
 <link rel="stylesheet" href="css/sync-overlay.css">
 <link rel="stylesheet" href="css/enhancements.css">
@@ -25,7 +30,7 @@
 <link rel="stylesheet" href="css/performance.css">
 <link rel="stylesheet" href="css/sidebar-performance.css">
 <link rel="stylesheet" href="css/page-theme-overrides.css">
-<link rel="stylesheet" href="css/pm-template-editor.css">
+<link rel="stylesheet" href="css/pm-template-editor.css?v=48.2">
 <link rel="stylesheet" href="css/user-email-status.css?v=20261121-v21-online-dot">
 <link rel="stylesheet" href="css/glassmorphism-v7.css?v=20261121-glass1">
 <link rel="stylesheet" href="css/glassmorphism-v8-performance.css?v=20261121-glass8">
@@ -35,6 +40,20 @@
 <link rel="stylesheet" href="css/login-contrast-v14.css?v=20261121-login14">
 <link rel="stylesheet" href="css/login-frameless-v15.css?v=20261121-frameless15">
 <link rel="stylesheet" href="css/result-note-sidebar-v18.css?v=20261121-rn18-matched">
+<link rel="stylesheet" href="css/pm-work-center-v23.css?v=49">
+<link rel="stylesheet" href="css/theme-consistency.css?v=29">
+<link rel="stylesheet" href="css/pm-department-trend.css?v=33">
+<link rel="stylesheet" href="css/pm-hidden-sidebar.css?v=34">
+<link rel="stylesheet" href="css/pm-catalog.css?v=42">
+<link rel="stylesheet" href="css/performance-v39.css?v=39">
+<link rel="stylesheet" href="css/pm-sidebar-order.css?v=43">
+<link rel="stylesheet" href="css/ui-flair-v44.css?v=49.2">
+  <link rel="stylesheet" href="css/ui-flair-v45.css?v=46">
+  <link rel="stylesheet" href="css/ui-flair-v46.css?v=46">
+  <link rel="stylesheet" href="css/ui-flair-v47.css?v=50">
+  <link rel="stylesheet" href="css/ui-charts-3d-v48.css?v=49">
+  <link rel="stylesheet" href="css/ui-mobile-perf-v49.css?v=49.4">
+  <link rel="stylesheet" href="css/ui-vibrant-v50.css?v=50">
 </head>
 
 <body>
@@ -83,7 +102,7 @@
           </div>
         </div>
         <div class="login-feature-pill">
-          <div class="login-feature-icon"><i class="fa-solid fa-building-Flag"></i><i class="fa-regular fa-building"></i></div>
+          <div class="login-feature-icon"><i class="fa-regular fa-building"></i></div>
           <div class="login-feature-info">
             <strong>Department Workspace</strong>
             <span>แยกข้อมูลตามแผนกและกลุ่มอุปกรณ์</span>
@@ -97,7 +116,7 @@
           <div class="login-floating-bolt"><i class="fa-solid fa-bolt"></i></div>
 
           <div class="login-preview-top">
-            <span class="login-preview-tag"><i class="fa-solid fa-Sliders"></i><i class="fa-solid fa-layer-group"></i> PM WORKSPACE</span>
+            <span class="login-preview-tag"><i class="fa-solid fa-layer-group"></i> PM WORKSPACE</span>
             <span class="login-preview-status"><span class="status-dot"></span> OVERVIEW</span>
           </div>
 
@@ -194,6 +213,17 @@
     </div>
 
     <div class="sidebar-scroll">
+      <div class="pm-quick-find" id="pmQuickFindBox">
+        <label class="pm-quick-find-label" for="pmQuickFindInput"><i class="fa-solid fa-magnifying-glass"></i><span>ค้นหาฟอร์ม PM</span></label>
+        <input id="pmQuickFindInput" type="search" autocomplete="off" placeholder="รหัส / ชื่อ เช่น SEL-001" oninput="filterPmQuickFind()" onfocus="filterPmQuickFind()" onkeydown="handlePmQuickFindKey(event)" aria-controls="pmQuickFindResults" aria-label="ค้นหาแบบฟอร์ม PM">
+        <div id="pmQuickFindResults" class="pm-quick-find-results" role="listbox" hidden></div>
+      </div>
+      <div id="pmSidebarOrderToolbar" hidden aria-label="จัดเรียง Sidebar">
+        <strong><i class="fa-solid fa-arrows-up-down" aria-hidden="true"></i> จัดเรียง Sidebar</strong>
+        <p id="pmSidebarOrderStatus" role="status" aria-live="polite">ลากที่ ⠿ เพื่อจัดเรียง</p>
+        <div class="pm-order-controls"><button type="button" data-pm-order-step onclick="pmOrderStep(-1)" aria-label="เลื่อนขึ้น">↑ ขึ้น</button><button type="button" data-pm-order-step onclick="pmOrderStep(1)" aria-label="เลื่อนลง">↓ ลง</button><button type="button" onclick="pmOrderReset()">คืนลำดับ</button></div>
+        <div class="pm-order-controls"><button type="button" class="pm-order-save" onclick="pmOrderSave()">บันทึก</button><button type="button" onclick="pmOrderExit()">ยกเลิก</button></div>
+      </div>
       <nav class="sidebar-menu" aria-label="แผนกและฟอร์ม PM">
         <section class="pm-dept-section" data-pm-dept="em1">
           <button type="button" class="pm-dept-toggle" onclick="togglePmSidebarDepartment('em1')" aria-expanded="false" aria-controls="pm-dept-body-em1" title="แสดงหรือซ่อนฟอร์มแผนก EM1"><i class="fa-solid fa-industry" aria-hidden="true"></i><span class="pm-dept-label">EM1</span><i class="fa-solid fa-chevron-down pm-dept-chevron" aria-hidden="true"></i></button>
@@ -324,6 +354,7 @@
           </div>
         </section>
         <div class="sidebar-divider"></div>
+        <button type="button" id="navPmCatalog" class="sidebar-link admin-only" onclick="openPmCatalog()"><i class="fa-solid fa-folder-plus"></i><span class="menu-label">จัดการแผนก / ฟอร์ม PM</span></button>
         <button type="button" id="navPMResultNote" class="sidebar-link page-nav" onclick="toggleResultNoteSidebar()" aria-expanded="false" aria-controls="resultNoteDeptMenu" title="เปิดหรือยุบเมนู Result Note"><i class="fa-solid fa-note-sticky"></i><span class="menu-label">Result Note <span id="resultNoteSidebarTotal" class="result-note-count" aria-label="จำนวนฟอร์มที่มีบันทึก">0</span></span><i class="fa-solid fa-chevron-down result-note-main-chevron" aria-hidden="true"></i></button>
         <div id="resultNoteDeptMenu" class="result-note-side-list" hidden aria-label="เลือกแผนกและฟอร์ม Result Note">
           <div class="result-note-dept-section">
@@ -351,14 +382,24 @@
             </div>
           </div>
         </div>
+        <button type="button" id="navPMHidden" class="sidebar-link admin-only" hidden aria-expanded="false" aria-controls="pmHiddenSidebarPanel" onclick="togglePmHiddenSidebar()" title="ฟอร์มที่มีรายการซ่อน (Administrator)"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i><span class="menu-label">Hidden PM Items <span id="pmHiddenFormCount" class="pm-hidden-count">0</span></span><i class="fa-solid fa-chevron-down pm-hidden-chevron" aria-hidden="true"></i></button>
+        <div id="pmHiddenSidebarPanel" hidden aria-label="ฟอร์มที่มีรายการซ่อน">
+          <p id="pmHiddenSummary" aria-live="polite"></p>
+          <input id="pmHiddenSearch" type="search" placeholder="ค้นหาฟอร์ม / อุปกรณ์" aria-label="ค้นหาฟอร์มที่มีรายการซ่อน" autocomplete="off">
+          <div id="pmHiddenFormList"></div>
+        </div>
         <button type="button" id="navPMProgress" class="sidebar-link page-nav" onclick="showPMProgress()" title="ดูความคืบหน้า PM"><i class="fa-solid fa-chart-column"></i><span class="menu-label">PM Progress</span></button>
+        <button type="button" id="navPendingPM" class="sidebar-link page-nav" onclick="showPmV23Page('pending')" title="งานที่ยังตรวจ PM ไม่ครบ"><i class="fa-solid fa-clipboard-list"></i><span class="menu-label">Pending PM</span></button>
+        <button type="button" id="navPMOverdue" class="sidebar-link page-nav" onclick="showPmV23Page('overdue')" title="งาน PM เกินกำหนด"><i class="fa-solid fa-triangle-exclamation"></i><span class="menu-label">PM Overdue</span></button>
+        <button type="button" id="navAbnormalReport" class="sidebar-link page-nav" onclick="showPmV23Page('abnormal')" title="รายการตรวจที่ผลเป็น NO"><i class="fa-solid fa-shield-halved"></i><span class="menu-label">Abnormal Report</span></button>
+        <button type="button" id="navPMCalendar" class="sidebar-link page-nav" onclick="showPmV23Page('calendar')" title="ปฏิทินกำหนด PM"><i class="fa-solid fa-calendar-days"></i><span class="menu-label">PM Calendar</span></button>
         <button type="button" id="navPMHistory" class="sidebar-link page-nav" onclick="showPMHistory()" title="ดูประวัติการทำ PM"><i class="fa-solid fa-clock-rotate-left"></i><span class="menu-label">History</span></button>
         <button type="button" id="navActivityLog" class="sidebar-link page-nav" onclick="showPMActivityLog()" title="ดูบันทึกการแก้ไข (ใคร แก้ไขอะไร เมื่อไร)"><i class="fa-solid fa-user-pen"></i><span class="menu-label">Activity Log</span></button>
         <button type="button" id="navAdminUsers" class="sidebar-link page-nav admin-only" onclick="showAdminUsers()" title="เพิ่ม/ลบผู้ใช้ (เฉพาะ Administrator)"><i class="fa-solid fa-users-gear"></i><span class="menu-label">จัดการผู้ใช้</span></button>
         <button type="button" id="navAdminLogs" class="sidebar-link page-nav admin-only" onclick="showAdminLogs()" title="Login / Export Log (เฉพาะ Administrator)"><i class="fa-solid fa-clipboard-user"></i><span class="menu-label">Login &amp; Export Log</span></button>
         <button type="button" id="navPMNextDue" class="sidebar-link page-nav" onclick="showPMNextDue()" title="ดูวันครบกำหนด PM ครั้งถัดไป"><i class="fa-solid fa-calendar-check"></i><span class="menu-label">Preventive Maintenance Next Due Date</span></button>
-        <button type="button" class="sidebar-link theme-toggle" onclick="toggleTheme()" title="สลับธีม"><i class="fa-solid fa-moon"></i><span class="menu-label">โหมดมืด</span></button>
-        <button type="button" class="sidebar-link" onclick="exportCurrentGroupPDF()"><i class="fa-solid fa-print"></i><span class="menu-label">ส่งออก PDF / พิมพ์ A4</span></button>
+        <button type="button" class="sidebar-link theme-toggle" data-pm-order-nav="theme" onclick="toggleTheme()" title="สลับธีม"><i class="fa-solid fa-moon"></i><span class="menu-label">โหมดมืด</span></button>
+        <button type="button" class="sidebar-link" data-pm-order-nav="export" onclick="exportCurrentGroupPDF()"><i class="fa-solid fa-print"></i><span class="menu-label">ส่งออก PDF / พิมพ์ A4</span></button>
         <button type="button" id="btnClearData" class="sidebar-link sidebar-action-danger" onclick="clearCurrentTankData()"><i class="fa-solid fa-eraser"></i><span class="menu-label">ล้างถังนี้</span></button>
         <button type="button" id="btnClearGroup" class="sidebar-link sidebar-action-danger" onclick="clearCurrentGroupData()"><i class="fa-solid fa-trash-can"></i><span class="menu-label">ล้างทั้งกรุ๊ป</span></button>
       </nav>
@@ -429,8 +470,8 @@
           <input type="hidden" id="pmNextDate">
         </td></tr></table>
         <div id="pm-template-edit-toolbar" class="pm-template-toolbar admin-only" hidden>
-          <button type="button" id="pm-template-edit-toggle" onclick="togglePmTemplateEdit()" aria-pressed="false"><i class="fa-solid fa-pen-to-square"></i> แก้ไขรายการ PM</button>
-          <span class="pm-template-help">เฉพาะ Administrator · แก้ไขอุปกรณ์ที่เลือก · บันทึกลง Supabase อัตโนมัติ</span>
+          <button type="button" id="pm-template-edit-toggle" onclick="togglePmTemplateEdit()" aria-pressed="false"><i class="fa-solid fa-pen-to-square"></i> แก้ไขรายการ PM / ชื่ออุปกรณ์</button>
+          <span class="pm-template-help">เฉพาะ Administrator · แก้ไข Equipment, Description และรายการ PM · บันทึกลง Supabase อัตโนมัติเมื่อออกจากช่อง</span>
         </div>
         <div id="checklist-container"></div>
       </div>
@@ -464,6 +505,26 @@
       </div>
 
       <div id="progress-summary" class="progress-summary"></div>
+
+      <section class="pm-dept-trend" aria-labelledby="pmDeptTrendTitle">
+        <div class="pm-dept-trend-head">
+          <div>
+            <h2 id="pmDeptTrendTitle">ผล OK ทั้งหมดรายแผนก</h2>
+            <p>OK ÷ จุดตรวจทั้งหมด × 100 · ข้อมูลปัจจุบันตามตัวกรองด้านบน ไม่จำกัดเดือน</p>
+          </div>
+        </div>
+        <div id="pmDeptTrendLegend" class="pm-dept-trend-legend"></div>
+        <div class="pm-dept-trend-head pm-trend-all-head">
+          <div>
+            <h2>ความคืบหน้า OK สะสมทั้งหมด</h2>
+            <p id="pmDeptTrendSubtitle">ผล OK สะสมเทียบกับจุดตรวจทั้งหมด</p>
+          </div>
+
+        </div>
+        <div id="pmDeptTrendPlot" class="pm-dept-trend-plot" tabindex="0" role="region" aria-label="กราฟเส้นผล OK สะสมทุกช่วงเวลา"></div>
+        <p id="pmDeptTrendNote" class="pm-dept-trend-note"></p>
+        <details class="pm-dept-trend-details"><summary>ดูจำนวน OK และเปอร์เซ็นต์สะสม</summary><div id="pmDeptTrendTable"></div></details>
+      </section>
 
       <!-- Chart layout inspired by the reference industrial dashboard. -->
       <section class="pm-visual-charts" aria-label="กราฟสรุปความคืบหน้า PM">
@@ -516,6 +577,7 @@
             <h2 class="progress-detail-title">รายละเอียดแต่ละฟอร์ม PM</h2>
             <div class="progress-detail-sub">เรียงจากความคืบหน้าน้อยไปมาก เพื่อดูงานที่ยังไม่เสร็จได้ง่าย</div>
           </div>
+          <label class="progress-no-filter"><input type="checkbox" id="progressOnlyNo" onchange="renderPMProgress()"> เฉพาะฟอร์มที่มี NO</label>
         </div>
         <div class="progress-list">
           <div class="progress-list-head">
@@ -869,6 +931,52 @@
         </div>
       </div>
     </section>
+    <!-- V23: Read-only work-center reports calculated from the existing PM data. -->
+    <section id="pm-v23-page" class="main-content hidden" aria-labelledby="pmV23Title">
+      <div class="page-container">
+        <div class="pm-v23-shell">
+          <header class="pm-v23-hero">
+            <div class="pm-v23-hero-icon" id="pmV23HeroIcon"><i class="fa-solid fa-clipboard-list"></i></div>
+            <div>
+              <h1 id="pmV23Title">Pending PM</h1>
+              <p id="pmV23Subtitle">ติดตามงาน PM ตามข้อมูลจริงจากระบบ</p>
+            </div>
+            <button type="button" id="pmV23Refresh" class="pm-v23-refresh" onclick="refreshPmV23Page()"><i class="fa-solid fa-rotate"></i><span>รีเฟรช</span></button>
+          </header>
+          <div class="pm-v23-filters">
+            <label class="pm-v23-input-label" for="pmV23Dept">แผนก</label>
+            <select id="pmV23Dept" onchange="renderPmV23Page()">
+              <option value="all">ทุกแผนก</option><option value="em1">EM1</option><option value="em2">EM2</option><option value="resin">Resin PD1</option><option value="wwt">WWT</option>
+            </select>
+            <label class="pm-v23-input-label" for="pmV23Group">กลุ่ม</label>
+            <select id="pmV23Group" onchange="renderPmV23Page()"><option value="all">ทุกกลุ่มอุปกรณ์</option></select>
+            <label class="pm-v23-input-label" for="pmV23Search">ค้นหา</label>
+            <input type="search" id="pmV23Search" placeholder="ค้นหารหัส / ชื่อ / หมายเหตุ" oninput="schedulePmV23Render()">
+            <select id="pmV23PendingStatus" onchange="renderPmV23Page()" aria-label="สถานะงานค้าง">
+              <option value="all">ทุกงานที่ไม่ครบ</option>
+              <option value="partial">เริ่มตรวจแล้วแต่ยังไม่ครบ</option>
+              <option value="notstarted">ยังไม่เริ่มตรวจ</option>
+            </select>
+          </div>
+          <p class="pm-v23-explainer" id="pmV23Explainer"></p>
+          <div class="pm-v23-summary" id="pmV23Summary" aria-live="polite"></div>
+          <div id="pmV23CalendarControls" class="pm-v23-calendar-controls" hidden>
+            <button type="button" onclick="changePmV23CalendarYear(-1)" aria-label="ปีก่อนหน้า"><i class="fa-solid fa-chevron-left"></i></button>
+            <strong id="pmV23CalendarYearLabel"></strong>
+            <button type="button" onclick="changePmV23CalendarYear(1)" aria-label="ปีถัดไป"><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" class="pm-v23-calendar-today" onclick="resetPmV23Calendar()">เดือนปัจจุบัน</button>
+          </div>
+          <div id="pmV23CalendarGrid" class="pm-v23-calendar-grid" hidden></div>
+          <section class="pm-v23-panel">
+            <div class="pm-v23-panel-heading">
+              <h2 id="pmV23ListTitle">รายการฟอร์ม PM</h2>
+              <span id="pmV23ListCount" class="pm-v23-list-count"></span>
+            </div>
+            <div id="pmV23List" class="pm-v23-list" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -883,19 +991,53 @@
 <script src="js/data/filling-slurry.js?v=20261121-selecta20"></script>
 <script src="js/data/task-templates.js"></script>
 <script src="js/data/additive-resin-maps.js"></script>
-<script src="js/utils.js"></script>
-<script src="js/database.js"></script>
-<script src="js/auth.js?v=20261121-v21-sidebar-order-online-dot"></script>
-<script src="js/dept-tank.js?v=20261121-selecta20"></script>
-<script src="js/pm-template-editor.js"></script>
-<script src="js/form-render.js?v=20261121-selecta20"></script>
-<script src="js/ui.js?v=20261121-selecta20"></script>
-<script src="js/progress.js?v=20261121-selecta20"></script>
-<script src="js/export-pdf.js?v=20261121-selecta20"></script>
-<script src="js/activity-log.js?v=20261121-selecta20"></script>
-<script src="js/admin-panel.js"></script>
-<script src="js/history-nextdue.js?v=20261121-selecta20"></script>
-<script src="js/result-notes-v9.js?v=20261121-selecta20"></script>
-<script src="js/main.js"></script>
+<script src="js/utils.js?v=46"></script>
+<script src="js/database.js?v=46"></script>
+<script src="js/auth.js?v=46"></script>
+<script src="js/dept-tank.js?v=45"></script>
+<script src="js/pm-template-editor.js?v=46"></script>
+<script src="js/form-render.js?v=39"></script>
+<script src="js/ui.js?v=43"></script>
+<script src="js/progress.js?v=46"></script>
+<script src="js/pm-department-trend.js?v=39"></script>
+<script src="js/export-pdf.js?v=49"></script>
+<script src="js/activity-log.js?v=46"></script>
+<script src="js/admin-panel.js?v=46"></script>
+<script src="js/history-nextdue.js?v=46"></script>
+<script src="js/result-notes-v9.js?v=46"></script>
+<script src="js/pm-work-center-v23.js?v=46"></script>
+<script src="js/pm-hidden-sidebar.js?v=38"></script>
+<dialog id="pmCatalogDialog" oncancel="if(pmCatalogSaving)event.preventDefault()">
+<div class="pm-catalog-heading"><h2>จัดการแผนกและสร้างฟอร์ม PM</h2><button type="button" class="pm-catalog-secondary" onclick="this.closest('dialog').close()">ปิด ×</button></div>
+<p class="pm-catalog-hint">เฉพาะ Administrator · บันทึกลง Supabase · ไม่ต้องแก้ไฟล์ HTML</p>
+<details id="pmIconPanel" class="pm-catalog-block pm-v41-icon-panel" ontoggle="if(this.open)pmIconRefreshPicker()">
+<summary><i class="fa-solid fa-icons" aria-hidden="true"></i> ตั้งค่าไอคอน Sidebar</summary>
+<p class="pm-catalog-hint">พิมพ์ชื่อหรือ class Font Awesome ของแผนก กลุ่มฟอร์ม หรือฟอร์มย่อยได้ทั้งรายการเดิมและรายการที่สร้างเอง</p>
+<div class="pm-catalog-fields"><label>ประเภท<select id="pmIconKind" onchange="pmIconFillGroups()"><option value="dept">แผนก</option><option value="group">กลุ่มฟอร์ม</option><option value="form">ฟอร์มย่อย</option></select></label><label>แผนก<select id="pmIconDept" onchange="pmIconFillGroups()"></select></label><label id="pmIconGroupLabel" hidden>กลุ่มฟอร์ม<select id="pmIconGroup" onchange="pmIconFillForms()"></select></label><label id="pmIconFormLabel" hidden>ฟอร์มย่อย<select id="pmIconForm" onchange="pmIconLoadSelection()"></select></label></div>
+<div class="pm-v42-icon-entry"><label for="pmIconInput">ชื่อ / class ไอคอน</label><input id="pmIconInput" type="text" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="เช่น fa-solid fa-flask" oninput="pmIconInputChanged()" aria-describedby="pmIconInputHint"><p class="pm-catalog-hint">ตัวอย่าง: flask, fa-industry, fa-solid fa-fan, fa-regular fa-file-lines, fa-brands fa-github · <a href="https://fontawesome.com/search?o=r&amp;m=free&amp;v=6" target="_blank" rel="noopener noreferrer">ค้นหาชื่อไอคอน Font Awesome Free</a></p><p id="pmIconInputHint" role="status"></p><i id="pmIconFontProbe" class="fa-solid fa-rotate-left pm-v42-icon-probe" aria-hidden="true"></i></div>
+<div class="pm-v41-icon-preview"><span>ตัวอย่าง Sidebar</span><div><i id="pmIconPreviewMark" aria-hidden="true"></i> <strong id="pmIconPreviewText"></strong></div></div>
+<div class="pm-catalog-management-actions"><button id="pmIconSave" type="button" class="pm-catalog-primary" onclick="pmIconSave()"><i class="fa-solid fa-check"></i> บันทึกไอคอน</button><button id="pmIconReset" type="button" class="pm-catalog-secondary" onclick="pmIconSave(true)"><i class="fa-solid fa-rotate-left"></i> คืนไอคอนเดิม</button></div>
+<p id="pmIconStatus" role="status" aria-live="polite"></p></details>
+<div class="pm-catalog-block"><h3>1. เพิ่มแผนกใหม่ (ถ้าต้องการ)</h3><div class="pm-catalog-inline"><input id="pmCatalogDeptName" maxlength="40" aria-label="ชื่อแผนกใหม่" placeholder="เช่น EM3"><button type="button" class="pm-catalog-primary" onclick="pmCatalogCreateDept()">+ เพิ่มแผนก</button></div></div>
+<div class="pm-catalog-block"><h3>2. จัดการแผนกและฟอร์มที่สร้างเอง</h3>
+<div class="pm-catalog-fields"><label>แผนกที่สร้างเอง<select id="pmManageDept" onchange="pmCatalogManagementSelection()"></select></label><label>ชื่อแผนกใหม่<input id="pmManageDeptName" maxlength="40" placeholder="ชื่อแผนก"></label></div>
+<div class="pm-catalog-management-actions"><button type="button" class="pm-catalog-primary" onclick="pmCatalogRenameDept()"><i class="fa-solid fa-pen"></i> บันทึกชื่อแผนก</button><button type="button" class="pm-catalog-danger" onclick="pmCatalogDeleteDept()"><i class="fa-solid fa-trash-can"></i> ลบแผนก</button></div>
+<p class="pm-catalog-hint">ลบได้เฉพาะแผนกที่สร้างเองและไม่มีฟอร์มเหลืออยู่</p>
+<label class="pm-catalog-manage-label">ฟอร์มที่สร้างเอง (ทุกแผนก)<select id="pmManageForm" onchange="pmCatalogManageFormSelection()"></select></label>
+<p id="pmManageFormGroupHint" class="pm-catalog-hint"></p><div class="pm-catalog-fields"><label>กลุ่มฟอร์มปลายทาง<select id="pmManageGroupSelect" onchange="pmCatalogToggleGroupInput('pmManageGroupSelect','pmManageGroupName')"></select></label><label hidden>ชื่อกลุ่มใหม่<input id="pmManageGroupName" maxlength="80" placeholder="เช่น Pump / Mixer"></label></div><div class="pm-catalog-management-actions"><button type="button" class="pm-catalog-primary" onclick="pmCatalogMoveForm()"><i class="fa-solid fa-folder-open"></i> บันทึก / ย้ายกลุ่มฟอร์ม</button><button type="button" class="pm-catalog-danger" onclick="pmCatalogDeleteForm()"><i class="fa-solid fa-trash-can"></i> ลบฟอร์มที่เลือก</button></div>
+<p class="pm-catalog-hint">การลบฟอร์มจะลบผลตรวจและข้อมูลของฟอร์มนั้นถาวร</p><p id="pmManageMessage" role="status" aria-live="polite"></p></div>
+<div class="pm-catalog-block"><h3>3. สร้างฟอร์ม PM</h3><div class="pm-catalog-fields"><label>แผนก *<select id="pmCatalogDept" onchange="pmCatalogCreateGroupSelection()"></select></label><label>กลุ่มฟอร์ม *<select id="pmCatalogGroupSelect" onchange="pmCatalogToggleGroupInput('pmCatalogGroupSelect','pmCatalogGroupName')"></select></label><label hidden>ชื่อกลุ่มใหม่ *<input id="pmCatalogGroupName" maxlength="80" placeholder="เช่น Pump / Letdown Tanks"></label><label>รหัส / ชื่อฟอร์ม *<input id="pmCatalogCode" maxlength="80" placeholder="เช่น P-101"></label><label>ชื่อรายละเอียดฟอร์ม<input id="pmCatalogDescription" maxlength="150" placeholder="เช่น Transfer Pump"></label><label>Functional Location<input id="pmCatalogLocation" maxlength="100" placeholder="เช่น T-M-01-00-P101"></label></div><div id="pmCatalogSections"></div><button type="button" class="pm-catalog-secondary" onclick="pmCatalogAddSection()">+ เพิ่มชุดอุปกรณ์</button></div>
+<p id="pmCatalogMessage" role="status" aria-live="polite"></p><div class="pm-catalog-footer"><small>ตรวจสอบข้อมูลก่อนกดบันทึก</small><button type="button" class="pm-catalog-primary" onclick="pmCatalogCreateForm()">บันทึกและเปิดฟอร์ม</button></div>
+</dialog>
+<script src="js/pm-catalog.js?v=43"></script>
+<script src="js/pm-sidebar-icons.js?v=42"></script>
+<script src="js/pm-sidebar-order.js?v=43"></script>
+<script src="js/ui-flair-v44.js?v=45.7"></script>
+<script src="js/ui-flair-v45.js?v=46"></script>
+<script src="js/ui-flair-v46.js?v=46"></script>
+<script src="js/ui-flair-v47.js?v=50"></script>
+<script src="js/ui-charts-3d-v48.js?v=49"></script>
+<script src="js/ui-mobile-perf-v49.js?v=49.4"></script>
+<script src="js/main.js?v=46"></script>
 </body>
 </html>
