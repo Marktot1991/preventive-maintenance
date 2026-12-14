@@ -3,6 +3,7 @@
    ============================================================ */
 
 function getTankDisplayLabel(groupType, tank) {
+  if(pmCustomForm(tank))return pmCustomForm(tank).code;
   if (groupType === "slurry") {
     return ((typeof slurryTankDescriptions !== "undefined" && slurryTankDescriptions[tank]) || tank).split(/\s+/)[0] || tank;
   }
@@ -20,6 +21,7 @@ function getTankDisplayLabel(groupType, tank) {
 }
 
 function getDeptLabel(dept) {
+  if(pmCustomDepts.has(dept))return pmSidebarDepartmentNames[dept];
   if (dept === "em1") return "EM1";
   if (dept === "resin") return "Resin PD1";
   if (dept === "wwt") return "WWT";
@@ -154,8 +156,7 @@ function collectAllEquipmentRecords() {
 }
 
 function openEquipmentForm(dept, groupType, tank) {
-  const deptSel = document.getElementById("deptSelect");
-  if (deptSel) deptSel.value = dept;
+  pmTemplateEditMode=false;
   switchDept(dept, true);
   activeTankType = groupType;
   activeTankName = tank;
@@ -163,12 +164,11 @@ function openEquipmentForm(dept, groupType, tank) {
   if (legacy) legacy.value = tank;
   if (typeof expandedPmSidebarDepartment !== 'undefined') expandedPmSidebarDepartment=dept;
   if (typeof expandedPmSidebarCategory !== 'undefined') expandedPmSidebarCategory=groupType;
-  showPMForm();
-  updateSidebarForDept();
+  showPMForm(true);
   updateEquipmentSelect();
   updateSidebarActive();
   renderForm();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 /* ---------- HISTORY PAGE ---------- */
@@ -199,22 +199,42 @@ function getSnapshotsList() {
   }
 }
 
+async function fetchLatestSnapshotsList() {
+  try {
+    const { data, error } = await db.from("pm_data").select("data_value").eq("data_key", "__pm_history_snapshots__").maybeSingle();
+    if (!error && data && data.data_value) {
+      const parsed = JSON.parse(data.data_value);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) {}
+  return getSnapshotsList();
+}
+
 async function saveCurrentAsHistorySnapshot() {
   if (currentRole === "view") {
-    alert("สิทธิ์ผู้ใช้งานของคุณเป็นแบบดูข้อมูลอย่างเดียว (View Only)");
+    showPmToast("สิทธิ์ผู้ใช้งานของคุณเป็นแบบดูข้อมูลอย่างเดียว (View Only)", "warn");
     return;
   }
   const allRecords = collectAllEquipmentRecords().filter(r => r.done > 0 || r.orderNo || r.pmDate);
   if (!allRecords.length) {
-    alert("ยังไม่มีรายการที่เริ่มตรวจหรือบันทึกข้อมูลสำหรับเก็บเป็นประวัติ");
+    showPmToast("ยังไม่มีรายการที่เริ่มตรวจหรือบันทึกข้อมูลสำหรับเก็บเป็นประวัติ", "warn");
     return;
   }
-  const note = prompt("ระบุชื่อรอบบันทึกประวัติ (เช่น รอบ PM ประจำเดือน / ครึ่งปีแรก):", `PM Snapshot (${new Date().toLocaleDateString("th-TH")})`);
+  const defaultTitle = `PM Snapshot (${new Date().toLocaleDateString("th-TH")})`;
+  const note = typeof showPmInputDialog === "function"
+    ? await showPmInputDialog({
+        title: "บันทึกประวัติ PM Snapshot",
+        label: "ระบุชื่อรอบบันทึกประวัติ (เช่น รอบ PM ประจำเดือน / ครึ่งปีแรก)",
+        placeholder: defaultTitle,
+        defaultValue: defaultTitle,
+        confirmText: "บันทึก Snapshot"
+      })
+    : defaultTitle;
   if (note === null) return;
 
   const snap = {
-    id: "snap_" + Date.now(),
-    title: note.trim() || `PM Snapshot (${new Date().toLocaleDateString("th-TH")})`,
+    id: "snap_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    title: note.trim() || defaultTitle,
     savedAt: new Date().toISOString(),
     savedBy: currentUser?.email || "Admin",
     totalForms: allRecords.length,
@@ -240,19 +260,29 @@ async function saveCurrentAsHistorySnapshot() {
     }))
   };
 
-  const list = getSnapshotsList();
-  list.unshift(snap);
-  const trimmed = list.slice(0, 30);
-  await saveDataToServer("__pm_history_snapshots__", JSON.stringify(trimmed));
-  renderPMHistory();
+  try {
+    const latest = await fetchLatestSnapshotsList();
+    const merged = [snap, ...latest.filter(s => s && s.id !== snap.id)].slice(0, 30);
+    await saveDataToServer("__pm_history_snapshots__", JSON.stringify(merged));
+    renderPMHistory();
+    showPmToast(`บันทึก Snapshot "${snap.title}" เรียบร้อย`, "success");
+  } catch (e) {
+    showPmToast("บันทึก Snapshot ไม่สำเร็จ: " + (e?.message || e), "error", 4500);
+  }
 }
 
 async function deleteHistorySnapshot(snapId) {
   if (currentRole === "view") return;
   if (!confirm("ต้องการลบรายการประวัตินี้ใช่หรือไม่?")) return;
-  const list = getSnapshotsList().filter(s => s.id !== snapId);
-  await saveDataToServer("__pm_history_snapshots__", JSON.stringify(list));
-  renderPMHistory();
+  try {
+    const latest = await fetchLatestSnapshotsList();
+    const list = latest.filter(s => s && s.id !== snapId);
+    await saveDataToServer("__pm_history_snapshots__", JSON.stringify(list));
+    renderPMHistory();
+    showPmToast("ลบรายการประวัติ Snapshot เรียบร้อย", "success");
+  } catch (e) {
+    showPmToast("ลบ Snapshot ไม่สำเร็จ: " + (e?.message || e), "error", 4500);
+  }
 }
 
 function renderPMHistory() {
@@ -400,8 +430,8 @@ function renderPMHistory() {
           <div class="pm-snapshot-stats">
             <span>ฟอร์มที่มีข้อมูล: <strong>${s.totalForms || 0}</strong></span>
             <span>ครบ 100%: <strong>${s.completedForms || 0}</strong></span>
-            <span>OK รวม: <strong style="color:#48e0bd">${s.totalOk || 0}</strong></span>
-            <span>NO รวม: <strong style="color:#ff7884">${s.totalNo || 0}</strong></span>
+            <span>OK รวม: <strong style="color:var(--pm-ok,#48e0bd)">${s.totalOk || 0}</strong></span>
+            <span>NO รวม: <strong style="color:var(--pm-no,#ff7884)">${s.totalNo || 0}</strong></span>
           </div>
         </div>`;
       }).join("");
@@ -418,7 +448,7 @@ async function refreshPMHistory() {
     await loadDbData();
     renderPMHistory();
   } catch (e) {
-    alert("โหลดข้อมูลไม่สำเร็จ: " + e.message);
+    showPmToast("โหลดข้อมูลไม่สำเร็จ: " + e.message, "error", 4500);
   } finally {
     if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-rotate"></i> รีเฟรช'; }
   }
@@ -443,22 +473,28 @@ function schedulePMNextDueRefresh() {
 
 async function quickUpdateNextDueDate(groupType, tank, newMonthVal, applyToGroup) {
   if (currentRole === "view") {
-    alert("สิทธิ์ผู้ใช้งานของคุณเป็นแบบดูข้อมูลอย่างเดียว (View Only)");
+    showPmToast("สิทธิ์ผู้ใช้งานของคุณเป็นแบบดูข้อมูลอย่างเดียว (View Only)", "warn");
     return;
   }
   const cleanVal = (newMonthVal || "").trim().substring(0, 7);
-  if (applyToGroup) {
-    const tanks = tankGroupMapping[groupType] || [];
-    await saveMany(tanks.map(t => ({ key: `${t}_header_pmNextDate`, value: cleanVal })));
-  } else {
-    await saveDataToServer(`${tank}_header_pmNextDate`, cleanVal);
+  try {
+    if (applyToGroup) {
+      const tanks = tankGroupMapping[groupType] || [];
+      await saveMany(tanks.map(t => ({ key: `${t}_header_pmNextDate`, value: cleanVal })));
+      showPmToast(`อัปเดต Next Due ทั้งกลุ่มแล้ว (${tanks.length} อุปกรณ์)`, "success");
+    } else {
+      await saveDataToServer(`${tank}_header_pmNextDate`, cleanVal);
+      showPmToast(`อัปเดต Next Due ของ ${tank} เรียบร้อย`, "success", 2400);
+    }
+    renderPMNextDue();
+  } catch (e) {
+    showPmToast("อัปเดต Next Due ไม่สำเร็จ: " + (e?.message || e), "error", 4500);
   }
-  renderPMNextDue();
 }
 
 async function applyBulkGroupNextDue() {
   if (currentRole === "view") {
-    alert("สิทธิ์ผู้ใช้งานของคุณเป็นแบบดูข้อมูลอย่างเดียว (View Only)");
+    showPmToast("สิทธิ์ผู้ใช้งานของคุณเป็นแบบดูข้อมูลอย่างเดียว (View Only)", "warn");
     return;
   }
   const groupSel = document.getElementById("bulkNextDueGroup");
@@ -467,19 +503,24 @@ async function applyBulkGroupNextDue() {
   const groupType = groupSel.value;
   const monthVal = (monthInput.value || "").trim().substring(0, 7);
   if (!groupType) {
-    alert("กรุณาเลือกกลุ่มอุปกรณ์ที่ต้องการตั้งค่า");
+    showPmToast("กรุณาเลือกกลุ่มอุปกรณ์ที่ต้องการตั้งค่า", "warn");
     return;
   }
   if (!monthVal) {
-    alert("กรุณาเลือกเดือน/ปี (Next Due Date)");
+    showPmToast("กรุณาเลือกเดือน/ปี (Next Due Date)", "warn");
     return;
   }
   const tanks = tankGroupMapping[groupType] || [];
   if (!tanks.length) return;
   const label = pmProgressGroupLabels[groupType] || groupType;
   if (!confirm(`ยืนยันการตั้งค่า Next Due Date (${formatMonthEn(monthVal)}) ให้กับกลุ่ม "${label}" ทั้งหมด ${tanks.length} อุปกรณ์?`)) return;
-  await saveMany(tanks.map(t => ({ key: `${t}_header_pmNextDate`, value: monthVal })));
-  renderPMNextDue();
+  try {
+    await saveMany(tanks.map(t => ({ key: `${t}_header_pmNextDate`, value: monthVal })));
+    renderPMNextDue();
+    showPmToast(`ตั้งค่า Next Due กลุ่ม ${label} (${tanks.length} อุปกรณ์) สำเร็จ`, "success");
+  } catch (e) {
+    showPmToast("ตั้งค่า Next Due ไม่สำเร็จ: " + (e?.message || e), "error", 4500);
+  }
 }
 
 function renderBulkNextDueGroupOptions() {
@@ -529,22 +570,22 @@ function renderPMNextDue() {
   summaryEl.innerHTML = `
     <div class="progress-card">
       <div class="progress-card-label">OVERDUE / เกินกำหนด</div>
-      <div class="progress-card-value" style="color:#ff7884">${overdueCount.toLocaleString()}</div>
+      <div class="progress-card-value" style="color:var(--pm-no,#ff7884)">${overdueCount.toLocaleString()}</div>
       <div class="progress-card-sub">อุปกรณ์ที่เลยกำหนด PM Next Due Date</div>
     </div>
     <div class="progress-card">
       <div class="progress-card-label">DUE SOON / ครบกำหนดเร็วๆ นี้</div>
-      <div class="progress-card-value" style="color:#ffd07d">${(dueNowCount + soonCount).toLocaleString()}</div>
+      <div class="progress-card-value" style="color:var(--pm-warn,#ffd07d)">${(dueNowCount + soonCount).toLocaleString()}</div>
       <div class="progress-card-sub">เดือนนี้ ${dueNowCount} · ภายใน 1-2 เดือน ${soonCount}</div>
     </div>
     <div class="progress-card">
       <div class="progress-card-label">ON SCHEDULE / ตามแผน</div>
-      <div class="progress-card-value" style="color:#48e0bd">${onTrackCount.toLocaleString()}</div>
+      <div class="progress-card-value" style="color:var(--pm-ok,#48e0bd)">${onTrackCount.toLocaleString()}</div>
       <div class="progress-card-sub">กำหนดการมากกว่า 2 เดือนขึ้นไป</div>
     </div>
     <div class="progress-card">
       <div class="progress-card-label">UNSCHEDULED / ยังไม่ระบุ</div>
-      <div class="progress-card-value" style="color:#9db8ca">${unsetCount.toLocaleString()}</div>
+      <div class="progress-card-value" style="color:var(--pm-secondary,#9db8ca)">${unsetCount.toLocaleString()}</div>
       <div class="progress-card-sub">ยังไม่ได้ระบุวันครบกำหนดรอบถัดไป</div>
     </div>
   `;
@@ -646,7 +687,7 @@ async function refreshPMNextDue() {
     await loadDbData();
     renderPMNextDue();
   } catch (e) {
-    alert("โหลดข้อมูลไม่สำเร็จ: " + e.message);
+    showPmToast("โหลดข้อมูลไม่สำเร็จ: " + e.message, "error", 4500);
   } finally {
     if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-rotate"></i> รีเฟรช'; }
   }

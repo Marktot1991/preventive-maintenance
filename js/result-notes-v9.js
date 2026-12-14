@@ -41,7 +41,7 @@ function collectResultNoteRecords(){
     if(!Number.isSafeInteger(itemNumber) || itemNumber < 1) continue;
     const taskPrefix = key.slice(0, -"_note".length);
     // Hidden PM rows are not active rows on the checklist and are excluded.
-    if(dbData[`${taskPrefix}_hidden`] === "1") continue;
+    if(dbData[`${taskPrefix}_hidden`] === "1" || dbData[`${taskPrefix}_deleted`] === "1") continue;
 
     const groupType = split.groupType;
     const dept = (typeof pmProgressDeptByGroup === "object" && pmProgressDeptByGroup[groupType]) || "em2";
@@ -141,8 +141,8 @@ function renderResultNoteSidebarList(deptId, forms){
       // Same short equipment code + secondary description as the PM form Sidebar.
       const label=typeof getPmSidebarEquipmentLabel==="function"
         ? getPmSidebarEquipmentLabel(groupType,form.tank) : form.tank;
-      const code=groupType==="slurry" ? label : form.tank;
-      const description=groupType==="slurry" ? form.tank : label;
+      const code=pmCustomForm(form.tank)?.code || (groupType==="slurry" ? label : form.tank);
+      const description=pmCustomForm(form.tank)?.description || (groupType==="slurry" ? form.tank : label);
       button.title=form.displayTank;
       button.setAttribute("aria-label","เปิด Result Note ฟอร์ม "+form.tank);
       const codeNode=document.createElement("span");
@@ -363,31 +363,11 @@ function enrichResultNoteDetails(details){
   let titleMap=__resultNoteLabelCache.get(cacheKey);
   if(!titleMap){
     titleMap=new Map();
-    const oldDept=activeDepartment,oldGroup=activeTankType,oldTank=activeTankName;
     try{
-      activeDepartment=dept;
-      activeTankType=group;
-      activeTankName=tank;
-      const holder=document.createElement("div");
-      holder.innerHTML=buildFormModel().h;
-      holder.querySelectorAll("table").forEach(table=>{
-        const headers=table.querySelector("tr.header-bg");
-        const eq=String(headers?.cells?.[0]?.textContent || "").replace(/^Equipment\s*:\s*/i, "").trim();
-        const desc=String(headers?.cells?.[1]?.textContent || "").replace(/^Description\s*:\s*/i, "").trim();
-        table.querySelectorAll('tr[data-pm-check="1"]').forEach(row=>{
-          const input=row.querySelector("td:last-child input[onchange]");
-          const match=input?.getAttribute("onchange")?.match(/saveDataToServer\('([^']+)'/);
-          if(!match) return;
-          const task=row.cells?.[1]?.textContent?.trim() || "";
-          titleMap.set(match[1], [task,desc || eq].filter(Boolean).join(" · "));
-        });
+      visitActivePmTasks(group,tank,(key,task,eq,desc,original,n,prefix)=>{
+        titleMap.set(prefix+"_note",[task,desc||eq].filter(Boolean).join(" · "));
       });
     }catch(err){console.warn("Result Note detail label fallback:",err);}
-    finally{
-      activeDepartment=oldDept;
-      activeTankType=oldGroup;
-      activeTankName=oldTank;
-    }
     __resultNoteLabelCache.set(cacheKey,titleMap);
   }
   details.querySelectorAll("[data-note-key]").forEach(item=>{
@@ -415,6 +395,6 @@ async function refreshResultNotes(){
       renderResultNotes();
       updateSidebarActive();
     }
-  }catch(err){alert("โหลด Result Note ไม่สำเร็จ: "+err.message);}
+  }catch(err){showPmToast("โหลด Result Note ไม่สำเร็จ: "+err.message, "error", 4500);}
   finally{if(btn) btn.disabled=false;}
 }

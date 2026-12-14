@@ -1,9 +1,28 @@
 /* ---------- GROUP PDF EXPORT ---------- */
-function syncPrintInputState(root){
-  root.querySelectorAll("input").forEach(input=>{
+let _printGroupCleanupTimer = null;
+
+function syncPrintInputState(sourceRoot, cloneRoot){
+  if(!cloneRoot){ cloneRoot = sourceRoot; sourceRoot = null; }
+  if(sourceRoot){
+    const srcTAs = sourceRoot.querySelectorAll("textarea");
+    const dstTAs = cloneRoot.querySelectorAll("textarea");
+    srcTAs.forEach((ta, i)=>{ if(dstTAs[i]) dstTAs[i].textContent = ta.value ?? ""; });
+
+    const srcSels = sourceRoot.querySelectorAll("select");
+    const dstSels = cloneRoot.querySelectorAll("select");
+    srcSels.forEach((sel, i)=>{
+      const dst = dstSels[i];
+      if(!dst) return;
+      Array.from(dst.options).forEach((opt, idx)=>{
+        if(idx === sel.selectedIndex) opt.setAttribute("selected","selected");
+        else opt.removeAttribute("selected");
+      });
+    });
+  }
+
+  cloneRoot.querySelectorAll("input").forEach(input=>{
     if(input.type==="radio"){
       const isChecked = input.checked || input.getAttribute("data-checked")==="true" || input.hasAttribute("checked");
-      // Keep unchecked cells completely blank in the PDF; show only selected marks.
       if(!isChecked){
         input.remove();
         return;
@@ -26,7 +45,8 @@ function exportCurrentGroupPDF(){
   const groupType=activeTankType;
   const tanks=[...(tankGroupMapping[groupType]||[])];
   if(!groupType || !tanks.length){
-    alert("กรุณาเลือกกรุ๊ปอุปกรณ์ก่อนส่งออก PDF");
+    if(typeof showPmToast==="function")showPmToast("กรุณาเลือกกรุ๊ปอุปกรณ์ก่อนส่งออก PDF","warn");
+    else alert("กรุณาเลือกกรุ๊ปอุปกรณ์ก่อนส่งออก PDF");
     return;
   }
 
@@ -37,7 +57,7 @@ function exportCurrentGroupPDF(){
   const savedTankName=activeTankName;
   const savedDept=activeDepartment;
   const savedPmEditMode=pmTemplateEditMode;
-  pmTemplateEditMode=false; // PDF ต้องเป็นเช็คฟอร์ม ไม่ใช่ช่องแก้ไขแม่แบบ
+  pmTemplateEditMode=false;
 
   const uniqueTanks=[...new Set(tanks)];
   printRoot.innerHTML="";
@@ -45,7 +65,7 @@ function exportCurrentGroupPDF(){
   const groupLabel={
     selecta:"Selecta",
     fmu:"Flow Meter Unit",
-  deluting:"Letdown Tanks",
+    deluting:"Letdown Tanks",
     delicel:"Delicel Tanks",
     additive:"Additive Tanks",
     updown:"Up Down Mixer",
@@ -55,20 +75,21 @@ function exportCurrentGroupPDF(){
     hopper:"Hopper Powder",
     diverter:"2-Way Diverter",
     slurry:"Slurry",
+    filling:"Filling",
     thinning:"Thinning Tank",
     reactor:"Reactor",
     wwt_flow:"WWT Flow Meter",
     wwt_cond:"WWT Conductivity",
     pigline:"Pigline"
-  }[groupType]||groupType;
+  }[groupType]||pmProgressGroupLabels[groupType]||groupType;
 
-  uniqueTanks.forEach((tank,index)=>{
+  uniqueTanks.forEach((tank)=>{
     activeTankType=groupType;
     activeTankName=tank;
 
     renderForm();
 
-    const source=document.querySelector(".page-container");
+    const source=document.querySelector("#pm-form-page .page-container")||document.querySelector(".page-container");
     if(!source)return;
 
     const item=document.createElement("section");
@@ -76,7 +97,8 @@ function exportCurrentGroupPDF(){
     item.setAttribute("data-tank",tank);
 
     const clone=source.cloneNode(true);
-    syncPrintInputState(clone);
+    clone.querySelectorAll("#pm-template-edit-toolbar, .pm-template-toolbar, .pm-add-task-panel, .pm-template-row-actions, .v48-deck, .v49-mobile-scroll-hint").forEach((el)=>el.remove());
+    syncPrintInputState(source, clone);
     item.appendChild(clone);
     printRoot.appendChild(item);
   });
@@ -92,20 +114,23 @@ function exportCurrentGroupPDF(){
   renderForm();
 
   if(typeof logExport==="function"){
-    const deptName={em1:"EM1",em2:"EM2",resin:"Resin PD1",wwt:"WWT"}[savedDept]||savedDept||"";
+    const deptName=getDeptLabel(savedDept);
     logExport({type:"PDF / พิมพ์ A4",department:deptName,groupType:groupType,groupLabel:groupLabel,tanks:uniqueTanks,
       detail:"ส่งออกทั้งกรุ๊ป "+groupLabel+" ("+uniqueTanks.length+" ถัง/อุปกรณ์)"});
   }
 
   document.body.classList.add("printing-group");
   const cleanup=()=>{
+    if(_printGroupCleanupTimer){
+      clearTimeout(_printGroupCleanupTimer);
+      _printGroupCleanupTimer=null;
+    }
     document.body.classList.remove("printing-group");
     printRoot.innerHTML="";
-    window.removeEventListener("afterprint",cleanup);
   };
+  if(_printGroupCleanupTimer)clearTimeout(_printGroupCleanupTimer);
   window.addEventListener("afterprint",cleanup,{once:true});
-
-  setTimeout(()=>document.body.classList.remove("printing-group"),60000);
+  _printGroupCleanupTimer=setTimeout(cleanup,60000);
 
   window.print();
 }

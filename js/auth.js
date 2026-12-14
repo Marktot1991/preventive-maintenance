@@ -2,10 +2,18 @@ async function performLogin(){
   hideLoginError();
   const email=document.getElementById("username").value.trim(),password=document.getElementById("password").value;
   if(!email||!password){showLoginError("กรุณากรอก E-Mail และรหัสผ่าน");return}
-  const b=document.getElementById("loginButton");b.disabled=true;b.textContent="กำลังตรวจสอบ...";
+  const b=document.getElementById("loginButton");const bLabel=b.querySelector(".cyber-submit-text")||b.querySelector("span");b.disabled=true;if(bLabel)bLabel.textContent="กำลังตรวจสอบ...";else b.textContent="กำลังตรวจสอบ...";
 
-  const {data,error}=await db.auth.signInWithPassword({email,password});
-  b.disabled=false;b.textContent="เข้าสู่ระบบ";
+  let data,error;
+  try{
+    ({data,error}=await db.auth.signInWithPassword({email,password}));
+  }catch(e){
+    clearTabSession();
+    showLoginError("เชื่อมต่อระบบล็อกอินไม่สำเร็จ: "+(e?.message||e));
+    return;
+  }finally{
+    b.disabled=false;if(bLabel)bLabel.textContent="เข้าสู่ระบบ";else b.textContent="เข้าสู่ระบบ";
+  }
 
   if(error){
     clearTabSession();
@@ -22,7 +30,7 @@ async function performLogin(){
     else clearTabSession();
   }catch(e){
     clearTabSession();
-    throw e;
+    showLoginError("โหลดข้อมูลผู้ใช้ไม่สำเร็จ: "+(e?.message||e));
   } finally {
     document.getElementById("sync-overlay").classList.add("hidden");
   }
@@ -121,6 +129,7 @@ function startApp(){
   if(typeof resultNoteDept!=="undefined")resultNoteDept="all";
   if(typeof resultNoteFormFilter!=="undefined")resultNoteFormFilter="all";
 
+  if(typeof resetPmV23Ui === "function")resetPmV23Ui();
   const view=currentRole==="view";
   renderSignedInEmail();
   if(typeof applyAdministratorUI==="function")applyAdministratorUI();
@@ -141,11 +150,29 @@ function startApp(){
   renderForm();
 
   // Select a known page explicitly (not just currentPage="form").
-  // This also hides History / Result Note left visible in an existing DOM.
-  showPMProgress();
+  // Check QR Deep Link (?dept=...&type=...&tank=...) first so technicians land right on the scanned equipment.
+  let deepOpened=false;
+  try{
+    const rawLink=sessionStorage.getItem("pm_deeplink_v46");
+    if(rawLink){
+      sessionStorage.removeItem("pm_deeplink_v46");
+      const dl=JSON.parse(rawLink);
+      if(dl && dl.dept && dl.type && dl.tank && (tankGroupMapping[dl.type]||[]).includes(dl.tank)){
+        if(typeof openEquipmentForm==="function"){
+          openEquipmentForm(dl.dept,dl.type,dl.tank);
+          deepOpened=true;
+        }
+      }
+    }
+  }catch(e){}
+  if(!deepOpened) showPMProgress();
   showApp();
+  if(typeof initPmRealtimeSync==="function")initPmRealtimeSync();
+  if(typeof flushPmOfflineQueue==="function")setTimeout(()=>flushPmOfflineQueue(false),800);
+  if(deepOpened && typeof showPmToast==="function")showPmToast("เปิดฟอร์มจาก QR Link สำเร็จ","info",2600);
 }
 async function performLogout(){
+  if(typeof stopPmRealtimeSync==="function")stopPmRealtimeSync();
   try{
     if(typeof endSessionTracking==="function")await endSessionTracking();
   }catch(e){}
@@ -181,9 +208,14 @@ async function requestPasswordHelp(){
   s.className="";s.style.display="none";
   if(!email){s.className="is-error";s.textContent="กรุณากรอก E-Mail ก่อนแจ้งลืมรหัสผ่าน";s.style.display="block";return}
   b.disabled=true;s.className="is-loading";s.textContent="⏳ กำลังส่งลิงค์รีเซ็ตรหัสผ่าน...";s.style.display="block";
-  const redirectTo=window.location.origin+window.location.pathname;
-  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
-  b.disabled=false;
-  if(error){s.className="is-error";s.textContent="ส่งลิงค์ไม่สำเร็จ: "+error.message}
-  else{s.className="is-success";s.textContent="✓ ส่งลิงค์รีเซ็ตรหัสผ่านไปยัง E-Mail แล้ว กรุณาตรวจสอบกล่องจดหมาย"}
+  try{
+    const redirectTo=window.location.origin+window.location.pathname;
+    const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+    if(error){s.className="is-error";s.textContent="ส่งลิงค์ไม่สำเร็จ: "+error.message}
+    else{s.className="is-success";s.textContent="✓ ส่งลิงค์รีเซ็ตรหัสผ่านไปยัง E-Mail แล้ว กรุณาตรวจสอบกล่องจดหมาย"}
+  }catch(e){
+    s.className="is-error";s.textContent="เชื่อมต่อไม่สำเร็จ: "+(e?.message||e);
+  }finally{
+    b.disabled=false;
+  }
 }

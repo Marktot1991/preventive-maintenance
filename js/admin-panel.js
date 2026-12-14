@@ -42,6 +42,8 @@ function admMsg(id, text, ok) {
 // ---------- เมนู / สิทธิ์ ----------
 function applyAdministratorUI() {
   document.body.classList.toggle("is-administrator", isAdministrator());
+  if(!isAdministrator() && document.getElementById("pmCatalogDialog")?.open)document.getElementById("pmCatalogDialog").close();
+  if(typeof refreshPmHiddenSidebar === "function") refreshPmHiddenSidebar();
 }
 
 // ---------- Login tracking ----------
@@ -172,36 +174,62 @@ async function addUser() {
   if (!email || !pass) { admMsg("adm-add-msg", "กรุณากรอก E-Mail และรหัสผ่าน", false); return; }
   const btn = document.getElementById("admAddBtn");
   btn.disabled = true; admMsg("adm-add-msg", "");
-  const { error } = await db.rpc("admin_create_user", { p_email: email, p_password: pass, p_display_name: name, p_role: role });
-  btn.disabled = false;
-  if (error) { admMsg("adm-add-msg", "เพิ่มผู้ใช้ไม่สำเร็จ: " + error.message, false); return; }
-  ["admNewEmail", "admNewName", "admNewPass"].forEach(id => { document.getElementById(id).value = ""; });
-  admMsg("adm-add-msg", `เพิ่มผู้ใช้ ${email} เรียบร้อย`, true);
-  await loadProfileNames(true);
-  renderAdminUsers();
+  try {
+    const { error } = await db.rpc("admin_create_user", { p_email: email, p_password: pass, p_display_name: name, p_role: role });
+    if (error) {
+      admMsg("adm-add-msg", "เพิ่มผู้ใช้ไม่สำเร็จ: " + error.message, false);
+      showPmToast("เพิ่มผู้ใช้ไม่สำเร็จ: " + error.message, "error", 4500);
+      return;
+    }
+    ["admNewEmail", "admNewName", "admNewPass"].forEach(id => { document.getElementById(id).value = ""; });
+    admMsg("adm-add-msg", `เพิ่มผู้ใช้ ${email} เรียบร้อย`, true);
+    showPmToast(`เพิ่มผู้ใช้ ${email} เรียบร้อย`, "success");
+    await loadProfileNames(true);
+    renderAdminUsers();
+  } catch (e) {
+    admMsg("adm-add-msg", "เชื่อมต่อไม่สำเร็จ: " + (e?.message || e), false);
+    showPmToast("เชื่อมต่อไม่สำเร็จ: " + (e?.message || e), "error", 4500);
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 async function deleteUser(id, email) {
   if (!isAdministrator()) return;
   if (!confirm(`ลบผู้ใช้ ${email} ?\nผู้ใช้นี้จะเข้าสู่ระบบไม่ได้อีก (ประวัติการแก้ไขที่เคยบันทึกจะยังอยู่)`)) return;
-  const { error } = await db.rpc("admin_delete_user", { p_user_id: id });
-  if (error) {
-    admMsg("adm-users-msg", "ลบผู้ใช้ไม่สำเร็จ: " + error.message, false);
-    alert("ลบผู้ใช้ไม่สำเร็จ: " + error.message);
-    return;
+  try {
+    const { error } = await db.rpc("admin_delete_user", { p_user_id: id });
+    if (error) {
+      admMsg("adm-users-msg", "ลบผู้ใช้ไม่สำเร็จ: " + error.message, false);
+      showPmToast("ลบผู้ใช้ไม่สำเร็จ: " + error.message, "error", 4500);
+      return;
+    }
+    delete profileNames[id];
+    admMsg("adm-users-msg", `ลบผู้ใช้ ${email} เรียบร้อย`, true);
+    showPmToast(`ลบผู้ใช้ ${email} เรียบร้อย`, "success");
+    renderAdminUsers();
+  } catch (e) {
+    admMsg("adm-users-msg", "เชื่อมต่อไม่สำเร็จ: " + (e?.message || e), false);
+    showPmToast("ลบผู้ใช้ไม่สำเร็จ: " + (e?.message || e), "error", 4500);
   }
-  delete profileNames[id];
-  admMsg("adm-users-msg", `ลบผู้ใช้ ${email} เรียบร้อย`, true);
-  renderAdminUsers();
 }
 
 async function changeUserRole(id, role, el) {
   if (!isAdministrator()) return;
   el.disabled = true;
-  const { error } = await db.rpc("admin_set_role", { p_user_id: id, p_role: role });
-  el.disabled = false;
-  if (error) { alert("เปลี่ยนสิทธิ์ไม่สำเร็จ: " + error.message); }
-  renderAdminUsers();
+  try {
+    const { error } = await db.rpc("admin_set_role", { p_user_id: id, p_role: role });
+    if (error) {
+      showPmToast("เปลี่ยนสิทธิ์ไม่สำเร็จ: " + error.message, "error", 4500);
+    } else {
+      showPmToast("อัปเดตสิทธิ์ผู้ใช้เรียบร้อย", "success", 2400);
+    }
+  } catch (e) {
+    showPmToast("เปลี่ยนสิทธิ์ไม่สำเร็จ: " + (e?.message || e), "error", 4500);
+  } finally {
+    el.disabled = false;
+    renderAdminUsers();
+  }
 }
 
 // ---------- หน้า Login / Export Log ----------
@@ -217,18 +245,24 @@ async function loadAdminLogs() {
   if (!isAdministrator()) return;
   const btn = document.getElementById("admLogRefresh");
   if (btn) btn.disabled = true;
-  const since = new Date(Date.now() - 365 * 86400000).toISOString();
-  const [lg, ex] = await Promise.all([
-    db.from("login_logs").select("*").gte("login_at", since).order("login_at", { ascending: false }).limit(2000),
-    db.from("export_logs").select("*").gte("exported_at", since).order("exported_at", { ascending: false }).limit(2000)
-  ]);
-  if (btn) btn.disabled = false;
-  const errs = [lg.error, ex.error].filter(Boolean).map(e => e.message);
-  admMsg("adm-log-msg", errs.length ? "โหลดล็อกไม่สำเร็จ (ยังไม่ได้รัน sql/administrator-setup.sql?): " + errs.join(" | ") : "", false);
-  __admLoginRows = lg.data || [];
-  __admExportRows = ex.data || [];
-  fillAdminUserFilter();
-  renderAdminLogs();
+  try {
+    const since = new Date(Date.now() - 365 * 86400000).toISOString();
+    const [lg, ex] = await Promise.all([
+      db.from("login_logs").select("*").gte("login_at", since).order("login_at", { ascending: false }).limit(2000),
+      db.from("export_logs").select("*").gte("exported_at", since).order("exported_at", { ascending: false }).limit(2000)
+    ]);
+    const errs = [lg.error, ex.error].filter(Boolean).map(e => e.message);
+    admMsg("adm-log-msg", errs.length ? "โหลดล็อกไม่สำเร็จ: " + errs.join(" | ") : "", false);
+    __admLoginRows = lg.data || [];
+    __admExportRows = ex.data || [];
+    fillAdminUserFilter();
+    renderAdminLogs();
+  } catch (e) {
+    admMsg("adm-log-msg", "โหลดล็อกไม่สำเร็จ: " + (e?.message || e), false);
+    showPmToast("โหลด Login/Export Log ไม่สำเร็จ: " + (e?.message || e), "error", 4500);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 function fillAdminUserFilter() {

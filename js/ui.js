@@ -65,6 +65,7 @@ const pmSidebarDepartmentNames = {em1:'EM1',em2:'EM2',resin:'Resin PD1',wwt:'WWT
 let expandedPmSidebarDepartment = null;
 let expandedPmSidebarCategory = null;
 function getPmSidebarEquipmentLabel(type, value){
+  if(pmCustomForm(value))return pmCustomForm(value).code;
   if(type === 'slurry') return (slurryTankDescriptions[value] || value).split(/\s+/)[0] || value;
   if(type === 'fmu') return 'Flow Meter Unit ' + parseInt(value.split('-')[1],10);
   if(type === 'filling') return fillingMachineInfo[value]?.desc || value;
@@ -86,10 +87,10 @@ function initPmSidebarDropdowns(){
       button.title=(pmProgressGroupLabels[type]||type)+' / '+value;
       const code=document.createElement('span');
       code.className='pm-side-form-code';
-      code.textContent=type==='slurry' ? name : (type==='selecta' ? (selectaMachineInfo[value]?.code||value) : value);
+      code.textContent=pmCustomForm(value)?.code || (type==='slurry' ? name : (type==='selecta' ? (selectaMachineInfo[value]?.code||value) : value));
       button.appendChild(code);
       // Only include descriptive labels known from the existing PM data.
-      const description=(type==='slurry' ? value : name);
+      const description=pmCustomForm(value)?.description || (type==='slurry' ? value : name);
       if(description && description!==code.textContent){
         const secondary=document.createElement('small');
         secondary.className='pm-side-form-description';
@@ -101,6 +102,8 @@ function initPmSidebarDropdowns(){
     });
     list.replaceChildren(fragment);
   });
+  if(typeof pmIconApplySidebar==='function')pmIconApplySidebar();
+  if(typeof pmOrderAfterRefresh==='function')pmOrderAfterRefresh();
 }
 function ensurePmSidebarUncollapsed(){
   if(window.innerWidth>720 && document.body.classList.contains('sidebar-collapsed'))toggleSidebar();
@@ -130,13 +133,8 @@ function choosePmSidebarEquipment(type,value){
   if(!dept || !(tankGroupMapping[type]||[]).includes(value))return;
   const legacy=document.getElementById(type+'Select');
   if(!legacy)return;
-  // Reuse the existing inspection save + form-render path, switching departments silently.
-  if(activeDepartment!==dept)switchDept(dept,true);
-  expandedPmSidebarDepartment=dept;
-  expandedPmSidebarCategory=type;
-  showPMForm();
-  legacy.value=value;
-  switchTank(type);
+  // Use one form navigation path rather than rendering sidebar state repeatedly.
+  openEquipmentForm(dept,type,value);
   if(window.innerWidth<=720)document.body.classList.remove('sidebar-open');
 }
 function syncPmSidebarDropdowns(){
@@ -153,7 +151,7 @@ function syncPmSidebarDropdowns(){
   });
   document.querySelectorAll('.pm-side-group').forEach(group=>{
     const type=group.dataset.pmSideGroup;
-    const isExpanded=expandedPmSidebarDepartment===pmSidebarGroupDepartment[type] && expandedPmSidebarCategory===type;
+    const isExpanded=expandedPmSidebarDepartment===pmSidebarGroupDepartment[type] && (group.classList.contains("pm-catalog-direct") || expandedPmSidebarCategory===type);
     const button=group.querySelector('.tank-nav');
     const panel=group.querySelector('.pm-side-form-panel');
     if(button)button.setAttribute('aria-expanded',String(isExpanded));
@@ -238,18 +236,19 @@ function updateSidebarActive(){
   if(navUsers)navUsers.classList.toggle("active",currentPage==="adminUsers");
   const navLogs=document.getElementById("navAdminLogs");
   if(navLogs)navLogs.classList.toggle("active",currentPage==="adminLogs");
+  if(typeof syncPmV23Nav === "function")syncPmV23Nav();
   const navNext=document.getElementById("navPMNextDue");
   if(navNext)navNext.classList.toggle("active",currentPage==="nextdue");
 }
 
 function setAllMainPagesHidden(){
-  ["pm-form-page","pm-progress-page","pm-history-page","pm-activity-page","pm-users-page","pm-logs-page","pm-next-due-page","pm-result-note-page"].forEach(id=>{
+  ["pm-form-page","pm-progress-page","pm-history-page","pm-activity-page","pm-users-page","pm-logs-page","pm-next-due-page","pm-result-note-page","pm-v23-page"].forEach(id=>{
     const el=document.getElementById(id);
     if(el)el.classList.add("hidden");
   });
 }
 
-function showPMForm(){
+function showPMForm(skipSidebarUpdate=false){
   currentPage="form";
   setAllMainPagesHidden();
   const form=document.getElementById("pm-form-page");
@@ -258,7 +257,7 @@ function showPMForm(){
   if(form)form.classList.remove("hidden");
   if(eq)eq.style.display="none";
   if(title)title.style.display="flex";
-  updateSidebarActive();
+  if(!skipSidebarUpdate)updateSidebarActive();
 }
 
 function showPMProgress(){
@@ -357,14 +356,18 @@ function updateEquipmentSelect(){
   if(!sel)return;
   const list=tankGroupMapping[activeTankType]||[];
   const current=activeTankName||'';
+  const signature=JSON.stringify([activeTankType,list.map(v=>[v,pmCustomForm(v)?.code||null])]);
+  if(sel.dataset.pmOptionsSignature!==signature){
   sel.innerHTML='<option value="">-- เลือกอุปกรณ์ --</option>';
   list.forEach(v=>{
-    const label = activeTankType === "slurry"
+    const label = pmCustomForm(v)?.code || (activeTankType === "slurry"
       ? ((slurryTankDescriptions[v]||v).split(/\s+/)[0] || v)
-      : (activeTankType === "fmu" ? "Flow Meter Unit " + parseInt(v.split("-")[1], 10) : (activeTankType === "filling" ? (fillingMachineInfo[v]?.desc||v) : (activeTankType === "selecta" ? (selectaMachineInfo[v]?.desc||v) : v)));
+      : (activeTankType === "fmu" ? "Flow Meter Unit " + parseInt(v.split("-")[1], 10) : (activeTankType === "filling" ? (fillingMachineInfo[v]?.desc||v) : (activeTankType === "selecta" ? (selectaMachineInfo[v]?.desc||v) : v))));
     sel.add(new Option(label,v));
   });
-  if(list.includes(current))sel.value=current;
+  sel.dataset.pmOptionsSignature=signature;
+  }
+  sel.value=list.includes(current)?current:"";
 }
 function selectCategory(type){
   showPMForm();

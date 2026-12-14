@@ -147,7 +147,7 @@ async function refreshActivityLog() {
     await loadDbData();
     renderActivityLog(true);
   } catch (e) {
-    alert("โหลดข้อมูลไม่สำเร็จ: " + e.message);
+    showPmToast("โหลดข้อมูลไม่สำเร็จ: " + e.message, "error", 4500);
   } finally {
     if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-rotate"></i> รีเฟรช'; }
   }
