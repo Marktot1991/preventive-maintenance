@@ -114,6 +114,10 @@ function initPmRealtimeSync(){
         if(typeof invalidateProgressCache==="function")invalidateProgressCache(key);
         invalidateReportCaches();
 
+        if(key.startsWith(PM_NAME_PREFIX)){
+          pmNamesRefresh();
+          return;
+        }
         clearTimeout(__pmRealtimeRefreshTimer);
         __pmRealtimeRefreshTimer=setTimeout(()=>{
           if(typeof refreshPmHiddenSidebar==="function")refreshPmHiddenSidebar();

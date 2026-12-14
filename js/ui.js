@@ -64,7 +64,10 @@ const pmSidebarGroupDepartment = {
 const pmSidebarDepartmentNames = {em1:'EM1',em2:'EM2',resin:'Resin PD1',wwt:'WWT'};
 let expandedPmSidebarDepartment = null;
 let expandedPmSidebarCategory = null;
-function getPmSidebarEquipmentLabel(type, value){
+function getPmSidebarEquipmentLabel(type,value){
+  return pmFormNames.get(value)||pmOriginalEquipmentLabel(type,value);
+}
+function pmOriginalEquipmentLabel(type, value){
   if(pmCustomForm(value))return pmCustomForm(value).code;
   if(type === 'slurry') return (slurryTankDescriptions[value] || value).split(/\s+/)[0] || value;
   if(type === 'fmu') return 'Flow Meter Unit ' + parseInt(value.split('-')[1],10);
@@ -79,18 +82,17 @@ function initPmSidebarDropdowns(){
     if(!list || !tankGroupMapping[type])return;
     const fragment=document.createDocumentFragment();
     (tankGroupMapping[type]||[]).forEach(value=>{
-      const name=getPmSidebarEquipmentLabel(type,value);
       const button=document.createElement('button');
       button.type='button';
       button.className='pm-side-form-option';
       button.dataset.tank=value;
-      button.title=(pmProgressGroupLabels[type]||type)+' / '+value;
+      button.title=(pmProgressGroupLabels[type]||type)+' / '+(pmCustomForms.has(value)?pmOriginalFormName(type,value):value);
       const code=document.createElement('span');
       code.className='pm-side-form-code';
-      code.textContent=pmCustomForm(value)?.code || (type==='slurry' ? name : (type==='selecta' ? (selectaMachineInfo[value]?.code||value) : value));
+      code.textContent=pmFormCode(type,value);
       button.appendChild(code);
       // Only include descriptive labels known from the existing PM data.
-      const description=pmCustomForm(value)?.description || (type==='slurry' ? value : name);
+      const description=pmFormSubtext(type,value);
       if(description && description!==code.textContent){
         const secondary=document.createElement('small');
         secondary.className='pm-side-form-description';
@@ -356,11 +358,11 @@ function updateEquipmentSelect(){
   if(!sel)return;
   const list=tankGroupMapping[activeTankType]||[];
   const current=activeTankName||'';
-  const signature=JSON.stringify([activeTankType,list.map(v=>[v,pmCustomForm(v)?.code||null])]);
+  const signature=JSON.stringify([activeTankType,list.map(v=>[v,pmFormCode(activeTankType,v)])]);
   if(sel.dataset.pmOptionsSignature!==signature){
   sel.innerHTML='<option value="">-- เลือกอุปกรณ์ --</option>';
   list.forEach(v=>{
-    const label = pmCustomForm(v)?.code || (activeTankType === "slurry"
+    const label = pmFormNames.get(v)||pmCustomForm(v)?.code || (activeTankType === "slurry"
       ? ((slurryTankDescriptions[v]||v).split(/\s+/)[0] || v)
       : (activeTankType === "fmu" ? "Flow Meter Unit " + parseInt(v.split("-")[1], 10) : (activeTankType === "filling" ? (fillingMachineInfo[v]?.desc||v) : (activeTankType === "selecta" ? (selectaMachineInfo[v]?.desc||v) : v))));
     sel.add(new Option(label,v));

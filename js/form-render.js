@@ -121,7 +121,7 @@ function buildSection(eq,desc,tasks,valveId,tankName=activeTankName){
     return `<label class="pm-section-identity-label"><span>${label} :</span><input type="text" class="pm-template-field pm-section-identity-input" data-identity-key="${esc(key)}" data-identity-tank="${esc(tankName)}" data-identity-section="${esc(valveId)}" data-identity-field="${field}" value="${esc(value)}" aria-label="${label}" onchange="savePmSectionIdentity(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"></label>`;
   };
   const footer=edit?`<div class="pm-add-task-panel">
-    <span class="pm-add-task-caption"><i class="fa-solid fa-plus"></i> เพิ่มรายการตรวจ PM เฉพาะ ${esc(pmCustomForm(tankName)?.code||tankName)} / <span class="pm-section-caption-desc">${esc(desc)}</span></span>
+    <span class="pm-add-task-caption"><i class="fa-solid fa-plus"></i> เพิ่มรายการตรวจ PM เฉพาะ <span class="pm-caption-form-name">${esc(pmFormCode(activeTankType,tankName))}</span> / <span class="pm-section-caption-desc">${esc(desc)}</span></span>
     <input type="text" data-field="name" placeholder="ชื่อรายการ PM ใหม่ *" aria-label="ชื่อรายการ PM ใหม่">
     <input type="text" data-field="standard" placeholder="มาตรฐานการตรวจ" aria-label="มาตรฐานใหม่">
     <input type="text" data-field="package" placeholder="Package" aria-label="Package ใหม่">
@@ -295,15 +295,23 @@ function buildFormModel(onSection){
   return {h,fl:fl.textContent,ed:ed.textContent};
 }
 
+// A missing field identifies an older form. An explicit empty string keeps
+// the header independent of the department used to group reports.
+function pmFormDepartmentText(dept,tank){
+  const custom=pmCustomForms.get(tank);
+  if(typeof custom?.departmentText==="string")return custom.departmentText.trim();
+  if(pmHorizontalMill.forms.has(tank))return "Enamel";
+  if(pmCustomDepts.has(dept))return pmOriginalDeptNames[dept]||getDeptLabel(dept);
+  if(dept==="em1")return "Emulsion 1";
+  if(dept==="resin")return "Resin PD1";
+  if(dept==="wwt")return "WWT";
+  return "Emulsion 2";
+}
+
 function renderForm(){
   syncPmTemplateToolbar();
-  const deptDisplay = document.getElementById("dept-display");
-  if(pmHorizontalMill.forms.has(activeTankName))deptDisplay.textContent="Department : Enamel";
-  else if(pmCustomDepts.has(activeDepartment))deptDisplay.textContent="Department : "+getDeptLabel(activeDepartment);
-  else if(activeDepartment === "em1") deptDisplay.textContent = "Department : Emulsion 1";
-  else if(activeDepartment === "resin") deptDisplay.textContent = "Department : Resin PD1";
-  else if(activeDepartment === "wwt") deptDisplay.textContent = "Department : WWT";
-  else deptDisplay.textContent = "Department : Emulsion 2";
+  const deptDisplay=document.getElementById("dept-display");
+  deptDisplay.textContent="Department : "+(pmFormDepartmentText(activeDepartment,activeTankName)||"-");
   if(!activeTankName){
     ["orderNo","orderType","orderActivity","desc","workCenter","supervisor","sysStatus","userStatus","releaseDate"].forEach(id=>{
       const field=document.getElementById(id);

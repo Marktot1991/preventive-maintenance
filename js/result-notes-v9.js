@@ -139,12 +139,10 @@ function renderResultNoteSidebarList(deptId, forms){
       button.className="result-note-side-form-option";
       button.dataset.resultNoteChoice=`form:${groupType}|${form.tank}`;
       // Same short equipment code + secondary description as the PM form Sidebar.
-      const label=typeof getPmSidebarEquipmentLabel==="function"
-        ? getPmSidebarEquipmentLabel(groupType,form.tank) : form.tank;
-      const code=pmCustomForm(form.tank)?.code || (groupType==="slurry" ? label : form.tank);
-      const description=pmCustomForm(form.tank)?.description || (groupType==="slurry" ? form.tank : label);
+      const code=pmFormCode(groupType,form.tank);
+      const description=pmFormSubtext(groupType,form.tank);
       button.title=form.displayTank;
-      button.setAttribute("aria-label","เปิด Result Note ฟอร์ม "+form.tank);
+      button.setAttribute("aria-label","เปิด Result Note ฟอร์ม "+code);
       const codeNode=document.createElement("span");
       codeNode.className="result-note-side-form-code";
       codeNode.textContent=code;

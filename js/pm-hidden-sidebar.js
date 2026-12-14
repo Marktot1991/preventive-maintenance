@@ -73,7 +73,7 @@ function renderPmHiddenSidebarList(){
   if(!canViewPmHiddenSidebar())return;
   const root=document.getElementById('pmHiddenFormList');
   const q=document.getElementById('pmHiddenSearch').value.trim().toLowerCase();
-  const matching=pmHiddenForms.filter(f=>!q||[f.tank,getPmSidebarEquipmentLabel(f.type,f.tank),pmSidebarDepartmentNames[f.dept],pmProgressGroupLabels[f.type],...f.items.flatMap(i=>[i.eq,i.desc,i.name])].join(' ').toLowerCase().includes(q));
+  const matching=pmHiddenForms.filter(f=>!q||[f.tank,pmOriginalFormName(f.type,f.tank),getPmSidebarEquipmentLabel(f.type,f.tank),pmSidebarDepartmentNames[f.dept],pmProgressGroupLabels[f.type],...f.items.flatMap(i=>[i.eq,i.desc,i.name])].join(' ').toLowerCase().includes(q));
   const frag=document.createDocumentFragment();
   for(const [dept,label] of Object.entries(pmSidebarDepartmentNames)){
     const forms=matching.filter(f=>f.dept===dept);

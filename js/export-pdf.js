@@ -62,7 +62,7 @@ function exportCurrentGroupPDF(){
   const uniqueTanks=[...new Set(tanks)];
   printRoot.innerHTML="";
 
-  const groupLabel={
+  const groupLabel=pmReadName("group",groupType)||{
     selecta:"Selecta",
     fmu:"Flow Meter Unit",
     deluting:"Letdown Tanks",

@@ -603,12 +603,7 @@
       else if (row.classList.contains("row-partial")) partial++;
       else zero++;
 
-      const txt = row.textContent || "";
-      let dept = "อื่นๆ";
-      if (/\bEM1\b/i.test(txt)) dept = "EM1";
-      else if (/\bEM2\b/i.test(txt)) dept = "EM2";
-      else if (/Resin/i.test(txt)) dept = "Resin PD1";
-      else if (/\bWWT\b/i.test(txt)) dept = "WWT";
+      const dept = row.dataset.deptName || "อื่นๆ";
       deptMap.set(dept, (deptMap.get(dept) || 0) + 1);
     });
 
@@ -833,12 +828,7 @@
     } else {
       const deptCounts = new Map();
       page.querySelectorAll("#pmV23List .pm-v23-row").forEach((r) => {
-        const txt = r.textContent || "";
-        let d = "อื่นๆ";
-        if (/\bEM1\b/i.test(txt)) d = "EM1";
-        else if (/\bEM2\b/i.test(txt)) d = "EM2";
-        else if (/Resin/i.test(txt)) d = "Resin PD1";
-        else if (/\bWWT\b/i.test(txt)) d = "WWT";
+        const d = r.dataset.deptName || "อื่นๆ";
         deptCounts.set(d, (deptCounts.get(d) || 0) + 1);
       });
       barItems = Array.from(deptCounts.entries()).map(([label, value], i) => ({
@@ -1026,6 +1016,7 @@
     wrapRenderer("renderPmV23Page",   renderWorkCenter3DCharts);
     wrapRenderer("renderAdminUsers",  renderAdminUsers3DCharts);
     wrapRenderer("renderAdminLogs",   renderAdminLogs3DCharts);
+    document.addEventListener("pm:form-title", renderForm3DCharts);
     wrapRenderer("renderForm",             scheduleForm3D);
     wrapRenderer("showPMForm",             scheduleForm3D);
     wrapRenderer("toggleRadio",            scheduleForm3D);

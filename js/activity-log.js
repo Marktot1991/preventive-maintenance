@@ -123,7 +123,7 @@ function getActivityRows() {
     if (type !== "all" && e.type !== type) return false;
     if (since && !(Date.parse(e.at) >= since)) return false;
     if (q) {
-      const hay = `${e.tank} ${getTankDisplayLabel(e.groupType, e.tank)} ${e.equip} ${e.title} ${e.detail} ${pmProgressGroupLabels[e.groupType] || ""} ${activityUserName(e.by)}`.toLowerCase();
+      const hay = `${e.tank} ${pmOriginalFormName(e.groupType,e.tank)} ${getTankDisplayLabel(e.groupType, e.tank)} ${e.equip} ${e.title} ${e.detail} ${pmProgressGroupLabels[e.groupType] || ""} ${activityUserName(e.by)}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;

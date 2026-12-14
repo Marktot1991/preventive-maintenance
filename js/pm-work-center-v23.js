@@ -20,7 +20,7 @@ function invalidatePmV23Caches(){ __pmV23AbnormalCache=null; }
 function pmV23MonthKey(year,month){ return `${year}-${String(month).padStart(2,"0")}`; }
 function pmV23SelectedKey(){ return pmV23MonthKey(pmV23Year,pmV23Month); }
 function pmV23SearchText(record){
-  return [record.tank,record.displayTank,pmCustomForm(record.tank)?.description,record.groupType,record.groupLabel,record.deptLabel,record.orderNo,record.desc,record.pmUser].join(" ").toLocaleLowerCase();
+  return [record.tank,pmOriginalFormName(record.groupType,record.tank),record.displayTank,pmCustomForm(record.tank)?.description,record.groupType,record.groupLabel,record.deptLabel,record.orderNo,record.desc,record.pmUser].join(" ").toLocaleLowerCase();
 }
 function pmV23CountSummary(parts){
   return parts.map(([label,value,sub,kind])=>`<div class="pm-v23-stat ${kind||""}"><div class="pm-v23-stat-label">${esc(label)}</div><strong>${Number(value).toLocaleString("th-TH")}</strong><small>${esc(sub||"")}</small></div>`).join("");
@@ -49,11 +49,11 @@ function pmV23Empty(text){
   return node;
 }
 function pmV23Row(record,detailLines,badgeText,badgeClass,extraText){
-  const row=document.createElement("article");row.className="pm-v23-row";
+  const row=document.createElement("article");row.className="pm-v23-row";row.dataset.deptName=record.deptLabel;
   const main=document.createElement("div");main.className="pm-v23-row-main";
-  const title=document.createElement("strong");title.textContent=record.tank;
+  const title=document.createElement("strong");title.textContent=pmFormNames.get(record.tank)||record.tank;
   const location=document.createElement("small");location.textContent=`${record.deptLabel} · ${record.groupLabel}`;
-  const secondary=document.createElement("span");secondary.textContent=record.displayTank===record.tank?(record.desc||""):record.displayTank;
+  const secondary=document.createElement("span");secondary.textContent=pmFormNames.has(record.tank)?pmOriginalFormName(record.groupType,record.tank):record.displayTank===record.tank?(record.desc||""):record.displayTank;
   main.append(title,location);
   if(secondary.textContent)main.appendChild(secondary);
   const info=document.createElement("div");info.className="pm-v23-row-detail";
@@ -248,10 +248,9 @@ function getPmQuickFindIndex(){
   Object.entries(tankGroupMapping).forEach(([type,tanks])=>{
     const dept=pmProgressDeptByGroup[type]||"em2";
     for(const tank of new Set(tanks||[])){
-      const name=getPmSidebarEquipmentLabel(type,tank);
-      const label=pmCustomForm(tank)?.code||(type==="selecta"?(selectaMachineInfo[tank]?.code||tank):tank);
-      const subtitle=pmCustomForm(tank)?.description||(type==="selecta"?(selectaMachineInfo[tank]?.desc||name):name);
-      result.push({type,tank,dept,label,subtitle,group:pmProgressGroupLabels[type]||type,hay:`${label} ${tank} ${subtitle} ${pmProgressGroupLabels[type]||type} ${getDeptLabel(dept)}`.toLocaleLowerCase()});
+      const label=pmFormCode(type,tank);
+      const subtitle=pmFormSubtext(type,tank)||pmOriginalEquipmentLabel(type,tank);
+      result.push({type,tank,dept,label,subtitle,group:pmProgressGroupLabels[type]||type,hay:`${label} ${pmOriginalFormName(type,tank)} ${pmOriginalDeptNames[dept]} ${pmOriginalGroupName(type)} ${tank} ${subtitle} ${pmProgressGroupLabels[type]||type} ${getDeptLabel(dept)}`.toLocaleLowerCase()});
     }
   });
   __pmQuickFindIndex=result;

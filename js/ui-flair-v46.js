@@ -306,13 +306,20 @@
      2. EXCEL-COMPATIBLE CSV EXPORT (UTF-8 BOM)
      ========================================================= */
   function csvCell(val) {
-    const s = String(val ?? "").replace(/\r?\n/g, " ");
+    let s = String(val ?? "").replace(/\r?\n/g, " ");
+    if(typeof val==="string"&&/^\s*[=+@-]/.test(s))s="'"+s;
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   }
   function downloadPmCsv(filename, headers, rows, logDetail) {
     if (!rows.length) {
       showPmToast("ไม่มีข้อมูลสำหรับส่งออกตามตัวกรองปัจจุบัน", "warn");
       return;
+    }
+    // Keep the original identifier column and append an optional display name.
+    const codeIndex=headers.indexOf("รหัสฟอร์ม");
+    if(codeIndex>=0&&rows.some(row=>pmFormNames.has(row[codeIndex]))){
+      headers.push("ชื่อฟอร์มที่แสดง");
+      rows.forEach(row=>row.push(pmFormNames.get(row[codeIndex])||""));
     }
     const lines = [headers.map(csvCell).join(",")].concat(
       rows.map((r) => r.map(csvCell).join(","))
@@ -386,7 +393,7 @@
       if (status === "partial" && !(r.done > 0 && r.done < r.total)) return false;
       if (status === "zero" && r.done !== 0) return false;
       if (status === "has_no" && r.no <= 0) return false;
-      if (q && !`${r.tank} ${r.groupLabel} ${r.deptLabel} ${r.orderNo} ${r.pmUser}`.toLowerCase().includes(q)) return false;
+      if (q && !`${r.tank} ${r.displayTank} ${pmOriginalFormName(r.groupType,r.tank)} ${r.groupLabel} ${r.deptLabel} ${r.orderNo} ${r.pmUser}`.toLowerCase().includes(q)) return false;
       return true;
     });
     const headers = ["แผนก", "กลุ่มอุปกรณ์", "รหัสฟอร์ม", "Order No", "วันที่ทำ PM", "Next Due", "ผู้ทำ PM", "ตรวจแล้ว", "ทั้งหมด", "OK", "NO", "%"];
@@ -404,7 +411,7 @@
       if (dept !== "all" && r.dept !== dept) return false;
       if (group !== "all" && r.groupType !== group) return false;
       if (month && r.pmNextDate !== month) return false;
-      if (q && !`${r.tank} ${r.groupLabel} ${r.deptLabel} ${r.pmNextDate}`.toLowerCase().includes(q)) return false;
+      if (q && !`${r.tank} ${r.displayTank} ${pmOriginalFormName(r.groupType,r.tank)} ${r.groupLabel} ${r.deptLabel} ${r.pmNextDate}`.toLowerCase().includes(q)) return false;
       return true;
     });
     const headers = ["แผนก", "กลุ่มอุปกรณ์", "รหัสฟอร์ม", "PM ล่าสุด", "Next Due Date", "ความคืบหน้า (%)", "NO"];

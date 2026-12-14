@@ -42,6 +42,7 @@ function admMsg(id, text, ok) {
 // ---------- เมนู / สิทธิ์ ----------
 function applyAdministratorUI() {
   document.body.classList.toggle("is-administrator", isAdministrator());
+  if(!isAdministrator() && document.getElementById("pmNameDialog")?.open)document.getElementById("pmNameDialog").close();
   if(!isAdministrator() && document.getElementById("pmCatalogDialog")?.open)document.getElementById("pmCatalogDialog").close();
   if(typeof refreshPmHiddenSidebar === "function") refreshPmHiddenSidebar();
 }

@@ -42,15 +42,16 @@ function pmCatalogReadGroup(dept,selectId,nameId,allowUngrouped=false){
     const name=document.getElementById(nameId).value.trim();
     if(!name||name.length>80)throw new Error('กรุณากรอกชื่อกลุ่มฟอร์ม (ไม่เกิน 80 ตัวอักษร)');
     const existing=options.find(([,label])=>label.trim().toLocaleLowerCase()===name.toLocaleLowerCase());
-    if(existing)return {groupId:existing[0],groupName:existing[1]};
+    if(existing)return {groupId:existing[0],groupName:pmOriginalGroupNames[existing[0]]||existing[1]};
+    if(pmNameTaken({kind:'group',dept},name))throw new Error('ชื่อกลุ่มนี้ถูกใช้อยู่ กรุณาเลือกกลุ่มเดิมหรือใช้ชื่ออื่น');
     return {groupId:pmCatalogID('pmg'),groupName:name};
   }
   const option=options.find(([id])=>id===selection);
   if(!option)throw new Error('กรุณาเลือกกลุ่มฟอร์มหรือสร้างกลุ่มใหม่');
-  return {groupId:option[0],groupName:option[1]};
+  return {groupId:option[0],groupName:pmOriginalGroupNames[option[0]]||option[1]};
 }
 function pmCatalogDeptTitle(dept){
-  const name=pmSidebarDepartmentNames[dept];
+  const name=pmOriginalDeptNames[dept]||pmSidebarDepartmentNames[dept];
   return name?.trim().toLowerCase()==='en'?'Enamel':name;
 }
 function pmCustomForm(tank){return pmCustomForms.get(tank)||pmHorizontalMill.forms.get(tank);}
@@ -86,6 +87,7 @@ function pmCatalogAttachMills(dept){
   }
 }
 function pmCatalogRefresh(){
+  pmNamesBeforeCatalog();
   // Restore built-in membership before reattaching dynamic forms, avoiding duplicates.
   if(!pmCatalogBuiltInLists.size)for(const [g,tanks] of Object.entries(tankGroupMapping))pmCatalogBuiltInLists.set(g,tanks);
   for(const [g,tanks] of pmCatalogBuiltInLists)tankGroupMapping[g]=tanks;
@@ -97,7 +99,7 @@ function pmCatalogRefresh(){
   pmCustomForms.clear();pmCustomDepts.clear();pmCustomGroups.clear();
   const entries=[];
   for(const [key,value] of Object.entries(dbData)){
-    if(!key.startsWith(PM_CATALOG_PREFIX)||key.startsWith('__pm_catalog_icon_')||key==='__pm_catalog_sidebar_order_v43')continue;
+    if(!key.startsWith(PM_CATALOG_PREFIX)||key.startsWith(PM_NAME_PREFIX)||key.startsWith('__pm_catalog_icon_')||key==='__pm_catalog_sidebar_order_v43')continue;
     try{const r=JSON.parse(value);if(r&&typeof r==='object'&&key===PM_CATALOG_PREFIX+r.id)entries.push(r);}catch(e){console.warn('Invalid PM catalogue entry',key);}
   }
   const styles=[];
@@ -152,6 +154,7 @@ function pmCatalogRefresh(){
     for(const d of depts){const opt=new Option(d.name,d.id);opt.dataset.pmCatalogNode='1';sel.add(opt);}
   }
   const css=document.createElement('style');css.dataset.pmCatalogNode='1';css.textContent=styles.join('\n');document.head.append(css);
+  pmNamesAfterCatalog();
   initPmSidebarDropdowns();updateSidebarActive();
 }
 let pmCatalogSnapshot=null;
@@ -171,7 +174,9 @@ function openPmCatalog(){
   if(currentRole!=='administrator')return;
   const dlg=document.getElementById('pmCatalogDialog');
   document.getElementById('pmCatalogDeptName').value='';document.getElementById('pmCatalogCode').value='';document.getElementById('pmCatalogDescription').value='';document.getElementById('pmCatalogLocation').value='';
-  pmCatalogFillDeptSelect();pmCatalogFillManagement();pmManageMessage('');document.getElementById('pmCatalogSections').replaceChildren();pmCatalogAddSection();pmCatalogMessage('');dlg.showModal();if(typeof pmIconRefreshPicker==='function')pmIconRefreshPicker();
+  document.getElementById('pmCatalogDepartmentText').value='';
+  const selectedForm=currentPage==='form'&&pmCustomForms.has(activeTankName)?activeTankName:'';
+  pmCatalogFillDeptSelect();pmCatalogFillManagement(null,selectedForm);pmManageMessage('');document.getElementById('pmCatalogSections').replaceChildren();pmCatalogAddSection();pmCatalogMessage('');dlg.showModal();if(typeof pmIconRefreshPicker==='function')pmIconRefreshPicker();
 }
 function pmCatalogFillDeptSelect(selected){const s=document.getElementById('pmCatalogDept');const old=selected||s.value;s.replaceChildren();for(const [id,name] of Object.entries(pmSidebarDepartmentNames))s.add(new Option(name,id));s.value=Object.hasOwn(pmSidebarDepartmentNames,old)?old:activeDepartment;if(!s.value)s.selectedIndex=0;pmCatalogCreateGroupSelection();}
 function pmCatalogMessage(msg,error=false){const el=document.getElementById('pmCatalogMessage');el.textContent=msg;el.classList.toggle('error',error);}
@@ -190,18 +195,48 @@ async function pmCatalogInsert(record){
   if(typeof refreshPmHiddenSidebar==='function')refreshPmHiddenSidebar();if(typeof updateResultNoteSidebarCounts==='function')updateResultNoteSidebarCounts();
 }
 async function pmCatalogRun(action){if(pmCatalogSaving||currentRole!=='administrator')return;pmCatalogSaving=true;const dlg=document.getElementById('pmCatalogDialog');const buttons=[...dlg.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);try{await action();}catch(e){pmCatalogMessage(e.message||String(e),true);}finally{pmCatalogSaving=false;buttons.forEach(b=>b.disabled=false);}}
-function pmCatalogCreateDept(){return pmCatalogRun(async()=>{const input=document.getElementById('pmCatalogDeptName'),name=input.value.trim();if(!name)throw new Error('กรุณากรอกชื่อแผนก');if(Object.values(pmSidebarDepartmentNames).some(n=>n.toLocaleLowerCase()===name.toLocaleLowerCase()))throw new Error('มีชื่อแผนกนี้แล้ว');const id=pmCatalogID('pmd');await pmCatalogInsert({kind:'department',id,name});input.value='';pmCatalogFillDeptSelect(id);pmCatalogFillManagement(id);pmCatalogMessage('เพิ่มแผนกเรียบร้อย สามารถสร้างฟอร์มได้เลย');if(currentPage==='progress'){renderProgressGroupOptions();renderPMProgress();}});}
-function pmCatalogCreateForm(){return pmCatalogRun(async()=>{const val=id=>document.getElementById(id).value.trim();const dept=val('pmCatalogDept'),code=val('pmCatalogCode'),description=val('pmCatalogDescription'),location=val('pmCatalogLocation');if(!Object.hasOwn(pmSidebarDepartmentNames,dept)||!code)throw new Error('กรุณาเลือกแผนกและกรอกรหัส / ชื่อฟอร์ม');if(Object.entries(tankGroupMapping).some(([g,tanks])=>pmSidebarGroupDepartment[g]===dept&&tanks.some(t=>[t,pmCustomForm(t)?.code].some(v=>v?.toLowerCase()===code.toLowerCase()))))throw new Error('รหัสฟอร์มนี้มีอยู่แล้วในแผนก');const group=pmCatalogReadGroup(dept,'pmCatalogGroupSelect','pmCatalogGroupName');const sections=[...document.querySelectorAll('#pmCatalogSections .pm-catalog-section')].map(section=>{const field=(root,k)=>root.querySelector(`[data-field="${k}"]`).value.trim();const eq=field(section,'eq'),desc=field(section,'desc');if(!eq||!desc)throw new Error('กรุณากรอก Equipment และ Description ทุกชุด');const tasks=[...section.querySelectorAll('.pm-catalog-task')].map((r,i)=>{const n=field(r,'n');if(!n)throw new Error('กรุณากรอกชื่อรายการตรวจทุกแถว');return {i:i+1,n,s:field(r,'s'),p:field(r,'p')};});return {eq,desc,tasks};});const id=pmCatalogID('pmf');await pmCatalogInsert({kind:'form',id,dept,code,description,location,sections,...group});document.getElementById('pmCatalogDialog').close();pmTemplateEditMode=false;openEquipmentForm(dept,pmCatalogGroupForForm(id),id);});}
+function pmCatalogCreateDept(){return pmCatalogRun(async()=>{const input=document.getElementById('pmCatalogDeptName'),name=input.value.trim();if(!name)throw new Error('กรุณากรอกชื่อแผนก');if(pmNameTaken({kind:'dept'},name))throw new Error('มีชื่อแผนกนี้แล้ว');const id=pmCatalogID('pmd');await pmCatalogInsert({kind:'department',id,name});input.value='';pmCatalogFillDeptSelect(id);pmCatalogFillManagement(id);pmCatalogMessage('เพิ่มแผนกเรียบร้อย สามารถสร้างฟอร์มได้เลย');if(currentPage==='progress'){renderProgressGroupOptions();renderPMProgress();}});}
+function pmReadDepartmentText(id){
+  const text=document.getElementById(id).value.trim().replace(/^Department\s*[:：]\s*/i,'');
+  if(text.length>100)throw new Error('ชื่อ Department ต้องไม่เกิน 100 ตัวอักษร');
+  return text;
+}
+function pmCatalogCreateForm(){return pmCatalogRun(async()=>{
+  const val=id=>document.getElementById(id).value.trim();
+  const dept=val('pmCatalogDept'),code=val('pmCatalogCode'),description=val('pmCatalogDescription'),location=val('pmCatalogLocation');
+  const departmentText=pmReadDepartmentText('pmCatalogDepartmentText');
+  if(!Object.hasOwn(pmSidebarDepartmentNames,dept)||!code)throw new Error('กรุณาเลือกแผนกและกรอกรหัส / ชื่อฟอร์ม');
+  if(Object.entries(tankGroupMapping).some(([g,tanks])=>pmSidebarGroupDepartment[g]===dept&&
+    tanks.some(t=>[t,pmCustomForm(t)?.code,pmFormCode(g,t),pmOriginalFormName(g,t)].some(v=>v?.toLowerCase()===code.toLowerCase()))))
+    throw new Error('รหัสฟอร์มนี้มีอยู่แล้วในแผนก');
+  const group=pmCatalogReadGroup(dept,'pmCatalogGroupSelect','pmCatalogGroupName');
+  const sections=[...document.querySelectorAll('#pmCatalogSections .pm-catalog-section')].map(section=>{
+    const field=(root,k)=>root.querySelector(`[data-field="${k}"]`).value.trim();
+    const eq=field(section,'eq'),desc=field(section,'desc');
+    if(!eq||!desc)throw new Error('กรุณากรอก Equipment และ Description ทุกชุด');
+    const tasks=[...section.querySelectorAll('.pm-catalog-task')].map((r,i)=>{
+      const n=field(r,'n');
+      if(!n)throw new Error('กรุณากรอกชื่อรายการตรวจทุกแถว');
+      return {i:i+1,n,s:field(r,'s'),p:field(r,'p')};
+    });
+    return {eq,desc,tasks};
+  });
+  const id=pmCatalogID('pmf');
+  await pmCatalogInsert({kind:'form',id,dept,departmentText,code,description,location,sections,...group});
+  document.getElementById('pmCatalogDialog').close();
+  pmTemplateEditMode=false;
+  openEquipmentForm(dept,pmCatalogGroupForForm(id),id);
+});}
 
 // V38 — manage only user-created departments and forms; stable IDs never change.
-function pmCatalogFillManagement(preferred){
+function pmCatalogFillManagement(preferred,preferredForm){
   const dept=document.getElementById('pmManageDept'),form=document.getElementById('pmManageForm');
-  const oldDept=preferred||dept.value,oldForm=form.value;
+  const oldDept=preferred||dept.value,oldForm=preferredForm??form.value;
   dept.replaceChildren(new Option('-- เลือกแผนกที่สร้างเอง --',''));
   for(const id of pmCustomDepts)if(id!==pmHorizontalMill.defaultDept.id)dept.add(new Option(pmSidebarDepartmentNames[id],id));
   dept.value=pmCustomDepts.has(oldDept)?oldDept:'';
   form.replaceChildren(new Option('-- เลือกฟอร์มที่สร้างเอง --',''));
-  for(const f of pmCustomForms.values())form.add(new Option(`${pmSidebarDepartmentNames[f.dept]} / ${f.code} · ${f.description||''}`,f.id));
+  for(const f of pmCustomForms.values())form.add(new Option(pmNameManageLabel(f),f.id));
   form.value=pmCustomForms.has(oldForm)?oldForm:'';
   pmCatalogManagementSelection();pmCatalogManageFormSelection();
 }
@@ -209,19 +244,35 @@ function pmCatalogManagementSelection(){const id=document.getElementById('pmMana
 function pmCatalogManageFormSelection(){
   const f=pmCustomForms.get(document.getElementById('pmManageForm').value);
   const g=f?pmCatalogGroupForForm(f.id):'';
+  const field=document.getElementById('pmManageDepartmentText');
+  field.readOnly=!f;
+  field.placeholder=f?'เว้นว่างเพื่อแสดงขีด (-)':'เลือกฟอร์มที่สร้างเองก่อน';
+  field.value=f?pmFormDepartmentText(f.dept,f.id):'';
+  pmManageMessage('');
   pmCatalogFillGroupSelect('pmManageGroupSelect','pmManageGroupName',f?.dept||'',f?(g===pmCatalogGroup(f.dept)?'__ungrouped':g):'',true);
+  pmUpdateManagedGroupHint(f,g);
+}
+function pmUpdateManagedGroupHint(f,g){
   document.getElementById('pmManageFormGroupHint').textContent=f?`แผนก ${pmSidebarDepartmentNames[f.dept]} · กลุ่มปัจจุบัน: ${g===pmCatalogGroup(f.dept)?'ไม่ระบุกลุ่ม':pmProgressGroupLabels[g]}`:'เลือกฟอร์มที่สร้างเองก่อน';
 }
-function pmCatalogMoveForm(){return pmCatalogManageRun(async()=>{
+function pmCatalogSaveFormSettings(){return pmCatalogManageRun(async()=>{
   const id=document.getElementById('pmManageForm').value,f=pmCustomForms.get(id);
   if(!f)throw new Error('กรุณาเลือกฟอร์มที่สร้างเอง');
   const group=pmCatalogReadGroup(f.dept,'pmManageGroupSelect','pmManageGroupName',true);
-  const key=PM_CATALOG_PREFIX+id,old=dbData[key],record=JSON.parse(old);
-  if((record.groupId||null)===group.groupId)return pmManageMessage('ฟอร์มอยู่ในกลุ่มนี้แล้ว');
-  const value=JSON.stringify({...record,...group});
+  const departmentText=pmReadDepartmentText('pmManageDepartmentText');
+  const key=PM_CATALOG_PREFIX+id,old=dbData[key];
+  if(!old||JSON.stringify(JSON.parse(old))!==JSON.stringify(f))throw new Error('ข้อมูลฟอร์มเปลี่ยนไป กรุณารีเฟรชก่อนบันทึก');
+  const groupChanged=(f.groupId||null)!==group.groupId;
+  const textChanged=departmentText!==pmFormDepartmentText(f.dept,id);
+  if(!groupChanged&&!textChanged)return pmManageMessage('ยังไม่มีการเปลี่ยนแปลง');
+  // Keep legacy records untouched on unrelated edits and save both changes together.
+  const updated={...f};
+  if(groupChanged)Object.assign(updated,group);
+  if(textChanged)updated.departmentText=departmentText;
+  const value=JSON.stringify(updated);
   const {data,error}=await db.from('pm_data').update({data_value:value,updated_by:currentUser.id}).eq('data_key',key).eq('data_value',old).select('data_key');
   if(error)throw error;if(!data?.length)throw new Error('ข้อมูลอาจถูกเปลี่ยนโดยผู้ใช้อื่น กรุณารีเฟรช');
-  await pmCatalogAfterManage();pmManageMessage('ย้ายกลุ่มฟอร์มเรียบร้อย ผลตรวจเดิมยังอยู่');
+  await pmCatalogAfterManage();pmManageMessage('บันทึกการตั้งค่าฟอร์มแล้ว ผลตรวจเดิมยังอยู่');
 });}
 function pmManageMessage(msg,error=false){const el=document.getElementById('pmManageMessage');el.textContent=msg;el.classList.toggle('error',error);}
 async function pmCatalogManageRun(action){
@@ -249,13 +300,10 @@ async function pmCatalogAfterManage(){
   pmCatalogFillDeptSelect();pmCatalogFillManagement();pmCatalogRefreshPage();
 }
 function pmCatalogRenameDept(){return pmCatalogManageRun(async()=>{
-  const id=document.getElementById('pmManageDept').value,name=document.getElementById('pmManageDeptName').value.trim();
-  if(!pmCustomDepts.has(id)||!name||name.length>40)throw new Error('เลือกแผนกที่สร้างเองและกรอกชื่อใหม่');
-  if(Object.entries(pmSidebarDepartmentNames).some(([d,n])=>d!==id&&n.toLocaleLowerCase()===name.toLocaleLowerCase()))throw new Error('ชื่อแผนกซ้ำ');
-  const key=PM_CATALOG_PREFIX+id,old=dbData[key],value=JSON.stringify({...JSON.parse(old),name});
-  const {data,error}=await db.from('pm_data').update({data_value:value,updated_by:currentUser.id}).eq('data_key',key).eq('data_value',old).select('data_key');
-  if(error)throw error;if(!data?.length)throw new Error('ไม่สามารถบันทึกได้ ข้อมูลอาจถูกเปลี่ยนจากผู้ใช้อื่น กรุณารีเฟรช');
-  await pmCatalogAfterManage();pmManageMessage('แก้ไขชื่อแผนกเรียบร้อย ผลตรวจและฟอร์มเดิมยังอยู่');
+  const id=document.getElementById('pmManageDept').value;
+  if(!pmCustomDepts.has(id))throw new Error('เลือกแผนกที่สร้างเอง');
+  await pmPersistDisplayName(pmNameTarget('dept',id),document.getElementById('pmManageDeptName').value);
+  pmCatalogManagementSelection();pmManageMessage('บันทึกชื่อแผนกที่แสดงแล้ว');
 });}
 function pmCatalogDeleteDept(){return pmCatalogManageRun(async()=>{
   const id=document.getElementById('pmManageDept').value;

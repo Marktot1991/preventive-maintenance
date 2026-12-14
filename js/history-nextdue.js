@@ -3,6 +3,7 @@
    ============================================================ */
 
 function getTankDisplayLabel(groupType, tank) {
+  if(pmFormNames.has(tank))return pmFormNames.get(tank);
   if(pmCustomForm(tank))return pmCustomForm(tank).code;
   if (groupType === "slurry") {
     return ((typeof slurryTankDescriptions !== "undefined" && slurryTankDescriptions[tank]) || tank).split(/\s+/)[0] || tank;
@@ -21,11 +22,7 @@ function getTankDisplayLabel(groupType, tank) {
 }
 
 function getDeptLabel(dept) {
-  if(pmCustomDepts.has(dept))return pmSidebarDepartmentNames[dept];
-  if (dept === "em1") return "EM1";
-  if (dept === "resin") return "Resin PD1";
-  if (dept === "wwt") return "WWT";
-  return "EM2";
+  return pmSidebarDepartmentNames[dept]||dept;
 }
 
 function parseMonthYearToDate(yyyy_mm) {
@@ -321,7 +318,7 @@ function renderPMHistory() {
 
   if (search) {
     records = records.filter(r =>
-      `${r.tank} ${r.displayTank} ${r.groupLabel} ${r.deptLabel} ${r.orderNo} ${r.supervisor} ${r.pmUser} ${r.desc} ${r.pmDateFormatted}`.toLowerCase().includes(search)
+      `${r.tank} ${pmOriginalFormName(r.groupType,r.tank)} ${r.displayTank} ${r.groupLabel} ${r.deptLabel} ${r.orderNo} ${r.supervisor} ${r.pmUser} ${r.desc} ${r.pmDateFormatted}`.toLowerCase().includes(search)
     );
   }
 
@@ -373,7 +370,7 @@ function renderPMHistory() {
           ? `<span class="pm-table-badge badge-partial"><i class="fa-solid fa-spinner"></i> กำลังทำ (${r.percent}%)</span>`
           : '<span class="pm-table-badge badge-zero"><i class="fa-regular fa-circle"></i> ยังไม่เริ่ม</span>';
 
-      return `<div class="pm-custom-row row-${state}">
+      return `<div class="pm-custom-row row-${state}" data-dept-name="${esc(r.deptLabel)}">
         <div class="pm-col-equip">
           <div class="pm-equip-code">${esc(r.displayTank)}</div>
           <small>${esc(r.deptLabel)} · ${esc(r.groupLabel)}</small>
@@ -557,7 +554,7 @@ function renderPMNextDue() {
   if (statusFilter !== "all") records = records.filter(r => r.dueInfo.code === statusFilter);
   if (search) {
     records = records.filter(r =>
-      `${r.tank} ${r.displayTank} ${r.groupLabel} ${r.deptLabel} ${r.pmDateFormatted} ${r.pmNextDateFormatted} ${r.dueInfo.label}`.toLowerCase().includes(search)
+      `${r.tank} ${pmOriginalFormName(r.groupType,r.tank)} ${r.displayTank} ${r.groupLabel} ${r.deptLabel} ${r.pmDateFormatted} ${r.pmNextDateFormatted} ${r.dueInfo.label}`.toLowerCase().includes(search)
     );
   }
 
@@ -647,7 +644,7 @@ function renderPMNextDue() {
       ? `<span class="pm-date-pill next">${esc(r.pmNextDateFormatted)}</span>`
       : `<input type="month" class="pm-inline-month-input" value="${esc(r.pmNextDate)}" onchange="quickUpdateNextDueDate('${esc(r.groupType)}','${esc(r.tank)}',this.value,false)" title="เปลี่ยน Next Due Date ของอุปกรณ์นี้">`;
 
-    return `<div class="pm-custom-row row-${state}">
+    return `<div class="pm-custom-row row-${state}" data-dept-name="${esc(r.deptLabel)}">
       <div class="pm-col-equip">
         <div class="pm-equip-code">${esc(r.displayTank)}</div>
         <small>${esc(r.deptLabel)} · ${esc(r.groupLabel)}</small>

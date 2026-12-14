@@ -121,7 +121,7 @@ function aggregateProgressByGroup(rows){
 }
 
 function renderDepartmentPanel(dept,rows){
-  const labels=pmCustomDepts.has(dept)?{name:getDeptLabel(dept),title:pmCatalogDeptTitle(dept),icon:"fa-industry"}:dept==="em1"?{name:"EM1",title:"Emulsion 1",icon:"fa-industry"}:dept==="em2"?{name:"EM2",title:"Emulsion 2",icon:"fa-industry"}:dept==="wwt"?{name:"WWT",title:"Waste Water Treatment",icon:"fa-water"}:{name:"Resin PD1",title:"Resin PD1",icon:"fa-flask-vial"};
+  const labels={name:getDeptLabel(dept),title:({em1:"Emulsion 1",em2:"Emulsion 2",wwt:"Waste Water Treatment",resin:"Resin PD1"})[dept]||pmCatalogDeptTitle(dept),icon:dept==="wwt"?"fa-water":dept==="resin"?"fa-flask-vial":"fa-industry"};
 
   const total=rows.reduce((a,r)=>a+r.total,0);
   const done=rows.reduce((a,r)=>a+r.done,0);
@@ -171,7 +171,7 @@ function renderDepartmentPanel(dept,rows){
 }
 
 function renderRepairDepartmentPanel(dept,rows){
-  const labels=pmCustomDepts.has(dept)?{name:getDeptLabel(dept),title:pmCatalogDeptTitle(dept)}:dept==="em1"?{name:"EM1",title:"Emulsion 1"}:dept==="em2"?{name:"EM2",title:"Emulsion 2"}:dept==="wwt"?{name:"WWT",title:"Waste Water Treatment"}:{name:"Resin PD1",title:"Resin PD1"};
+  const labels={name:getDeptLabel(dept),title:({em1:"Emulsion 1",em2:"Emulsion 2",wwt:"Waste Water Treatment",resin:"Resin PD1"})[dept]||pmCatalogDeptTitle(dept),icon:dept==="wwt"?"fa-water":dept==="resin"?"fa-flask-vial":"fa-industry"};
 
   const total=rows.reduce((a,r)=>a+r.total,0);
   const no=rows.reduce((a,r)=>a+r.no,0);
@@ -246,10 +246,10 @@ function renderPMVisualCharts(rows,em1Rows,em2Rows,resinRows,wwtRows,filteredDep
   if(!barRoot||!donutRoot||!areaRoot)return;
 
   const deptData=[];
-  if(filteredDept==="all"||filteredDept==="em1")deptData.push({label:"EM1",rows:em1Rows});
-  if(filteredDept==="all"||filteredDept==="em2")deptData.push({label:"EM2",rows:em2Rows});
-  if(filteredDept==="all"||filteredDept==="resin")deptData.push({label:"Resin PD1",rows:resinRows});
-  if(filteredDept==="all"||filteredDept==="wwt")deptData.push({label:"WWT",rows:wwtRows});
+  if(filteredDept==="all"||filteredDept==="em1")deptData.push({label:getDeptLabel("em1"),rows:em1Rows});
+  if(filteredDept==="all"||filteredDept==="em2")deptData.push({label:getDeptLabel("em2"),rows:em2Rows});
+  if(filteredDept==="all"||filteredDept==="resin")deptData.push({label:getDeptLabel("resin"),rows:resinRows});
+  if(filteredDept==="all"||filteredDept==="wwt")deptData.push({label:getDeptLabel("wwt"),rows:wwtRows});
   for(const d of pmCustomDepts)if(filteredDept==="all"||filteredDept===d)deptData.push({label:getDeptLabel(d),rows:rows.filter(r=>r.dept===d)});
   const stats=deptData.map(d=>({label:d.label,plan:d.rows.reduce((a,r)=>a+r.total,0),checked:d.rows.reduce((a,r)=>a+r.done,0)}));
   const maxPlan=Math.max(1,...stats.map(x=>x.plan));
@@ -423,7 +423,7 @@ function renderPMProgress(){
     const label=pmProgressGroupLabels[r.groupType]||r.groupType;
     const dept=getDeptLabel(r.dept);
     const state=r.percent>=100?"done":r.percent>0?"partial":"zero";
-    const displayTank=pmCustomForm(r.tank)?.code || (r.groupType==="slurry"
+    const displayTank=pmFormNames.get(r.tank)||pmCustomForm(r.tank)?.code || (r.groupType==="slurry"
       ? ((slurryTankDescriptions[r.tank]||r.tank).split(/\s+/)[0]||r.tank)
       : r.tank);
     return `<div class="progress-row row-${state}">
